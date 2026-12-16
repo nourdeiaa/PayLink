@@ -25,7 +25,6 @@
 *Total AI interactions:* 7
 
 *Overall observation:* AI assistance was used across Requirements, Design, and DevOps. Generated outputs were reviewed against the project brief and actual implementation needs. Some outputs were accepted directly, while others required corrections or rejection when they did not fully satisfy the project requirements.
-=======
   --------------------------------------------------------------------------------------------------------------------------
   Date         Author     Stage          Tool and   Prompt                       Summary of answer     Verdict (accepted,
                                          model                                                         fixed, rejected) and
@@ -188,3 +187,4 @@
                                                     explanation of its steps.                          
   --------------------------------------------------------------------------------------------------------------------------
 
+*Overall observation:* AI assistance was used across Requirements, Design, and DevOps. Generated outputs were reviewed against the project brief and actual implementation needs. Some outputs were accepted directly, while others required corrections or rejection when they did not fully satisfy the project requirements.
