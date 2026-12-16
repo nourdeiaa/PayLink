@@ -155,7 +155,14 @@ def verify_password(password: str, stored: str) -> bool:
     return hmac.compare_digest(check.hex(), digest)
 
 
-def register_customer(session: Session, name: str, phone: str, password: str, actor: str = "anonymous", email: str | None = None) -> Customer:
+def register_customer(
+    session: Session,
+    name: str,
+    phone: str,
+    password: str,
+    actor: str = "anonymous",
+    email: str | None = None,
+) -> Customer:
     if not name.strip():
         raise ValidationFailed("Name is required")
     if not PHONE_RE.match(phone):

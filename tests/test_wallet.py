@@ -5,11 +5,11 @@ from decimal import Decimal
 
 import pytest
 from sqlalchemy import func, select
+from tests.helpers import ADMIN, customer_headers, make_agent, make_customer, wallet
 
 from app.core.errors import InsufficientFunds
 from app.modules.wallet import service as wallet_service
 from app.modules.wallet.models import LedgerEntry, Wallet
-from tests.helpers import ADMIN, customer_headers, make_agent, make_customer, wallet
 
 
 def test_register_creates_basic_customer_with_empty_wallet(client):
@@ -123,8 +123,9 @@ def test_hold_refuses_more_than_available(session, client):
 
 
 def test_a_hold_can_only_be_closed_once(session, client):
-    from app.core.errors import Conflict
     from app.modules.payments.models import Payment
+
+    from app.core.errors import Conflict
     cid = make_customer(client, "100.00")
     w = wallet_service.wallet_of_customer(session, cid)
     p = Payment(reference="T2", customer_id=cid, service_id=1, idempotency_key="k2", request_hash="h",
@@ -139,8 +140,9 @@ def test_a_hold_can_only_be_closed_once(session, client):
 
 def test_concurrent_holds_never_make_the_balance_negative(client):
     """NFR-1: 12 threads each try to hold 30 EGP from a 100 EGP wallet: exactly 3 may succeed."""
-    from app.db import new_session
     from app.modules.payments.models import Payment
+
+    from app.db import new_session
     cid = make_customer(client, "100.00")
     setup = new_session()
     w = wallet_service.wallet_of_customer(setup, cid)
