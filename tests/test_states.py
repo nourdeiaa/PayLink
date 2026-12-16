@@ -50,3 +50,7 @@ def test_final_states_accept_nothing(final):
 def test_unknown_is_never_refunded_automatically():
     """A payment in Unknown has no 'released' event: money stays held until the biller answers."""
     assert not _ok("UNKNOWN", "released")
+
+def test_unknown_event_raises_invalid_transition():
+    with pytest.raises(InvalidTransition):
+        next_status("INITIATED", "cancelled")

@@ -120,4 +120,7 @@ def state_of(status: str) -> PaymentState:
 
 def next_status(status: str, event: str) -> str:
     """Return the new status or raise InvalidTransition."""
+    if event not in EVENTS:
+        raise InvalidTransition(f"Unknown payment event: '{event}'")
+
     return getattr(state_of(status), event)().name
