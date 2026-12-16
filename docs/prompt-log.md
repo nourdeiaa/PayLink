@@ -2,7 +2,6 @@
 
 *Project:* PayLink -- Egyptian Bill-Payment and Digital-Wallet
 
-
 | Date | Author | Stage | Tool and model | Prompt | Summary of answer (2 lines) | Verdict (accepted, fixed, rejected) and why |
 |---|---|---|---|---|---|---|
 | 2026-11-23 | Mariam | Requirements | ChatGPT (GPT-6) | **ROLE:** Act as a business analyst.<br><br>**CONTEXT:** PayLink is an Egyptian bill-payment and digital-wallet backend.<br><br>**TASK:** Create 28 user stories for customer registration, wallet viewing, top-ups and bill payments. Use "As a \[user\], I want \[goal\], so that \[benefit\]."<br><br>**CONSTRAINTS:** Assign Must, Should or Could priority. Follow the project brief and do not invent business rules.<br><br>**OUTPUT:** User stories with Given/When/Then acceptance criteria. | Generated 28 user stories with priorities and acceptance criteria. The stories were checked against the project brief. | **ACCEPTED.** The stories matched the requirements stated in the project brief. |
@@ -24,8 +23,6 @@
 
 *Total AI interactions:* 7
 
-*Overall observation:* AI assistance was used across Requirements, Design, and DevOps. Generated outputs were reviewed against the project brief and actual implementation needs. Some outputs were accepted directly, while others required corrections or rejection when they did not fully satisfy the project requirements.
-=======
   --------------------------------------------------------------------------------------------------------------------------
   Date         Author     Stage          Tool and   Prompt                       Summary of answer     Verdict (accepted,
                                          model                                                         fixed, rejected) and
@@ -188,3 +185,4 @@
                                                     explanation of its steps.                          
   --------------------------------------------------------------------------------------------------------------------------
 
+*Overall observation:* AI assistance was used across Requirements, Design, and DevOps. Generated outputs were reviewed against the project brief and actual implementation needs. Some outputs were accepted directly, while others required corrections or rejection when they did not fully satisfy the project requirements.
