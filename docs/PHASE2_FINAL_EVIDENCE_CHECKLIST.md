@@ -4,8 +4,9 @@
 > repository: the deploy job runs on `ubuntu-latest`, not a self-hosted runner; there is no `before-electroco-v2` tag,
 > because no commit contains a v1-only integration (the v2 size is measured on the `evidence/electroco-v1-only` branch and
 > `docs/change-request-electroco-v2.md` explains why); the report has no `[TEAM TO FILL]` left and its PDF is rebuilt at 5
-> pages; the TDD hashes, the green pipeline run, the load-test numbers and the Phase 2 prompt entries are recorded. Still
-> open: the rollback rehearsal and the 8-minute demo video.
+> pages; the TDD hashes, the green pipeline run, the load-test numbers and the Phase 2 prompt entries are recorded, and the
+> local deployment and rollback were rehearsed on a team laptop (`docs/deploy-rehearsal.md`). Still open: the 8-minute demo
+> video.
 
 Use this before creating the `final` tag. A source file existing is not evidence that the requirement has passed.
 

@@ -1,7 +1,7 @@
 # PayLink: Phase 2 Final Report
 
 **Course project:** Software Design, year work. **Team:** Mariam (architecture lead), Aya (quality and DevOps lead), Nour (product lead).
-**Repository:** https://github.com/nourdeiaa/PayLink · **Git tag and commit:** tag `final` on `main`; the code in this report was audited at commit `5ddf0a5` (`5ddf0a57346cbbbd695349a8a2908778e3999db4`), and the documentation commit that carries this report sits directly on top of it · **Submission:** Friday 18 December 2026
+**Repository:** https://github.com/nourdeiaa/PayLink · **Git tag and commit:** tag `final` on `main`; the code in this report was audited at commit `5ddf0a5` (`5ddf0a57346cbbbd695349a8a2908778e3999db4`), and the documentation commits that carry this report sit on top of it · **Submission:** Friday 18 December 2026
 
 ## 1. Summary
 
@@ -99,7 +99,7 @@ resilience with a biller outage; modifiability with a new biller and with Electr
 
 **Green pipeline** on `main` at `5ddf0a5`: https://github.com/nourdeiaa/PayLink/actions/runs/50085308466, run #165, triggered by the push of the merge commit, status Success, total 3 m 54 s, all three jobs green (*Lint, test and coverage* 1 m 07 s, *Build and test the Docker stack* 1 m 13 s, *Deploy locally with health check and rollback* 1 m 03 s), with the `coverage-report` artifact uploaded.
 
-**Rollback.** The deploy job calls `scripts/deploy.sh`, which calls `scripts/rollback.sh` when the health check fails; to rehearse it by hand, break the image and run `bash scripts/deploy.sh`, which rolls back and prints `Rollback healthy.` on success. We have **not** rehearsed the rollback on the machine used for this final pass (it has no Docker), and the green run above took the healthy path, so this report shows no rollback output: we do not display output we did not produce. Rehearsing it once before the discussion is on our list; the script and its exit codes are in the repository.
+**Rollback, rehearsed.** On 17 December 2026 the local deployment and the automatic rollback were rehearsed by hand on a team laptop (Windows 11, Docker Desktop 29.9.3, Git Bash). The healthy run brought up all six containers and the deploy script reported `Deployment healthy after 1 check(s).` Then `raise SystemExit(1)` was appended to `app/main.py`: the image built, the container came up unhealthy (`dependency failed to start: container paylink-app is unhealthy`), `scripts/deploy.sh` printed `Health check failed: rolling back.`, `scripts/rollback.sh` restored the `:previous` image, and the stack returned to `Healthy` and `Started` with `Rollback healthy.` The change was removed with `git restore app/main.py`. Transcript, commands and the limits of the rehearsal are in `docs/deploy-rehearsal.md`. The pipeline's deploy job runs the same scripts on a GitHub-hosted runner, and in the green run above it took the healthy path; the rehearsal was on the laptop, not on that runner.
 
 **Deployment comparison** (`docs/deployment-comparison.md`): local Compose is what the pipeline deploys to and fits the course; a single cloud VM is the cheapest real pilot; a managed container service with managed PostgreSQL is
 recommended for a real launch because availability and horizontal scaling matter most for the busiest day of the month, and the application is already stateless.
@@ -160,7 +160,7 @@ Limits, fees and timeouts change at runtime through the admin API without redepl
 * Events use a database outbox and a polling worker (about 1 s), not a message broker (ADR-002 explains why and how to switch).
 * A refund of a completed payment credits the customer and records a recovery from the biller in a clearing account; the payment itself stays Completed (a final state).
 * The 100 payments per second target is not demonstrated on the development sandbox; see section 7.
-* The rollback was not rehearsed on the machine used for this final pass (no Docker there) and the green pipeline run took the healthy path; the script is in `scripts/rollback.sh` and section 5 gives the rehearsal command.
+* The local deployment and the automatic rollback were rehearsed on a team laptop with Docker Desktop, not on the pipeline runner; the pipeline's own deploy job took the healthy path (section 5, `docs/deploy-rehearsal.md`).
 * The ElectroCo v2 change has no commit of its own in the history (it arrived in the restoration commit `dc7f3b3`), so its size is measured on the `evidence/electroco-v1-only` branch rather than from a historical commit range; section 6 and `docs/change-request-electroco-v2.md` say so.
 * The "code before" block in each pattern note is illustrative: the history contains no pre-pattern version of those modules (section 3).
 * The red commits in the TDD history fail at import, not on an assertion, and the fees and wallet suites first run green after the supporting modules land (`docs/tdd-evidence.md`).
