@@ -1,82 +1,67 @@
+"""Smoke test / demo against a RUNNING stack:  python tools/smoke.py --base http://localhost:8000
+
+Registers a customer, tops up, pays all three billers, then shows a failed payment being refunded.
+Exit code 0 means the stack works end to end.
+"""
+
 import argparse
+import sys
 import time
 import uuid
 
 import httpx
 
-
-def request(client: httpx.Client, method: str, path: str, **kwargs) -> httpx.Response:
-    response = client.request(method, path, **kwargs)
-    response.raise_for_status()
-    return response
+ADMIN = {"X-Role": "admin", "X-Actor-Id": "1"}
 
 
-def wait_for_api(client: httpx.Client, attempts: int = 20, delay: float = 0.5) -> None:
-    for attempt in range(attempts):
-        try:
-            response = request(client, "GET", "/health")
-            if response.json() == {"status": "healthy"}:
-                return
-        except (httpx.HTTPError, ValueError):
-            if attempt == attempts - 1:
-                raise
-        time.sleep(delay)
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="http://localhost:8000")
+    base = ap.parse_args().base
+    c = httpx.Client(base_url=base, timeout=30)
+    step = lambda msg: print(f"  - {msg}")  # noqa: E731
 
+    print("PayLink smoke test")
+    assert c.get("/health").json() == {"status": "healthy"}
+    step("health ok")
+    phone = "010" + str(uuid.uuid4().int)[:8]
+    cid = c.post("/customers", json={"name": "Smoke Test", "phone": phone, "password": "secret1"}).json()["id"]
+    h = {"X-Role": "customer", "X-Actor-Id": str(cid)}
+    card = {"amount": "1000", "method": "CARD", "card_number": "4111111111111111"}
+    c.post(f"/customers/{cid}/topups", headers=h, json=card)
+    step(f"customer {cid} registered and topped up with 1000.00 EGP")
 
-def run_smoke(base_url: str) -> None:
-    phone = str(100000000000 + (uuid.uuid4().int % 900000000000))
-    with httpx.Client(base_url=base_url, timeout=10.0) as client:
-        wait_for_api(client)
+    services = {b["code"]: b["services"][0]["id"] for b in c.get("/billers").json()}
 
-        root = request(client, "GET", "/")
-        assert root.json() == {"message": "PayLink application is running"}
+    def pay(code, fields, amount):
+        body = {"customer_id": cid, "service_id": services[code], "fields": fields, "amount": amount}
+        return c.post("/payments", headers={**h, "Idempotency-Key": uuid.uuid4().hex}, json=body).json()
 
-        customer = request(
-            client,
-            "POST",
-            "/customers",
-            json={
-                "name": "Smoke Test Customer",
-                "phone": phone,
-                "password": "smoke-password",
-            },
-        )
-        assert customer.status_code == 201
-        customer_id = customer.json()["id"]
-        customer_headers = {"X-Role": "customer", "X-Actor-Id": str(customer_id)}
+    p = pay("ELECTROCO", {"meter_number": "123456"}, "350.00")
+    assert p["status"] == "COMPLETED", p
+    step(f"ElectroCo electricity bill paid: {p['reference']} total {p['total']}")
+    p = pay("AQUACO", {"account_number": "778899"}, "120.00")
+    assert p["status"] == "COMPLETED", p
+    step(f"AquaCo water bill paid: {p['reference']}")
+    p = pay("TOPUPNET", {"phone_number": "01012345678"}, "50.00")
+    ref = p["reference"]
+    for _ in range(40):  # TopUpNet answers asynchronously with a callback
+        status = c.get(f"/payments/{ref}", headers=h).json()["status"]
+        if status == "COMPLETED":
+            break
+        time.sleep(1)
+    assert status == "COMPLETED", status
+    step(f"TopUpNet top-up completed through the asynchronous callback: {ref}")
 
-        topup = request(
-            client,
-            "POST",
-            f"/customers/{customer_id}/topups",
-            headers=customer_headers,
-            json={"amount": "25.00", "method": "CARD", "card_number": "4111111111111111"},
-        )
-        assert topup.status_code == 201
-
-        wallet = request(client, "GET", f"/customers/{customer_id}/wallet", headers=customer_headers)
-        assert wallet.json() == {"available": "25.00", "held": "0.00"}
-
-        transactions = request(
-            client,
-            "GET",
-            f"/customers/{customer_id}/transactions",
-            headers=customer_headers,
-        )
-        entries = transactions.json()
-        assert len(entries) == 1
-        assert entries[0]["entry_type"] == "TOPUP"
-        assert entries[0]["amount"] == "25.00"
-
-    print("Smoke test passed")
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Run PayLink deployment smoke tests")
-    parser.add_argument("--base", required=True, help="Base URL for the PayLink API")
-    args = parser.parse_args()
-    run_smoke(args.base.rstrip("/"))
+    # a failed payment is refunded: AquaCo refuses amounts above the bill
+    before = c.get(f"/customers/{cid}/wallet", headers=h).json()["available"]
+    p = pay("AQUACO", {"account_number": "778899"}, "300.00")
+    after = c.get(f"/customers/{cid}/wallet", headers=h).json()
+    assert p["outcome"] == "FAILED" and after["available"] == before and after["held"] == "0.00", (p, after)
+    step(f"failed payment refunded: {p['failure_reason']}")
+    print("OK")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
