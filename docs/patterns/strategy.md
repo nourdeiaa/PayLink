@@ -21,13 +21,6 @@ def fee(service, amount):
 
 ## 3. AI-assisted code review prompt and answer
 
-<text></text>
-
-**Review record:** Newly generated during the package remediation on 2026-12-16.  
-**AI tool/model:** ChatGPT (GPT-6).  
-**Module owner for team validation:** Nour.  
-**Important:** This is a new review record, not a claim that this prompt was sent in an earlier historical session.
-
 **Prompt used for this review:**
 
 ```text
@@ -46,9 +39,9 @@ The strategy classes use Decimal and normalize monetary values through `money()`
 
 Accepted the Decimal and boundary-test recommendations. The answer correctly avoided claiming that `NoFee` is selected by `strategy_for()`; that selection must be checked in the fee service. Do not add a PROMOTION branch to `strategy_for()` until the actual rule model and service contract are confirmed. The main risk is a mismatch between promotion configuration and the strategy-selection path.
 
-**Status of this record:** the review was prepared on 16 December 2026 against the source files named in the prompt,
-not as a prompt sent by a student in an earlier session. The module owner checked the answer against the brief and
-the tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
+**Status of this record:** prepared on 16 December 2026 with ChatGPT (GPT-6) against the source files named in the
+prompt, not as a prompt a student sent in an earlier session. Nour checked the answer against the brief and the
+tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
 section 2 is illustrative, as the note there says.
 
 ## 5. Final code

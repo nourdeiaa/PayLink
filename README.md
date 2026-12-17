@@ -27,6 +27,15 @@ curl -X POST localhost:8000/payments -H 'X-Role: customer' -H 'X-Actor-Id: 1' \
   -d '{"customer_id":1,"service_id":1,"fields":{"meter_number":"123456"},"amount":"350.00"}'
 ```
 
+## UI and client
+
+The brief accepts a simple web page or a command-line client; this project has both.
+
+* **Web UI:** <http://localhost:8000/docs> -- the Swagger UI generated from the OpenAPI schema, where every endpoint can be
+  tried from the browser with the `X-Role` and `X-Actor-Id` headers.
+* **Command-line client:** `python tools/smoke.py --base http://localhost:8000` registers a customer, pays all three
+  billers and shows a failed payment refunded.
+
 ## Run the tests
 
 ```bash

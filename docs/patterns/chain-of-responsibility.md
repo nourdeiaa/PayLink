@@ -21,13 +21,6 @@ def check(customer, amount):
 
 ## 3. AI-assisted code review prompt and answer
 
-<text></text>
-
-**Review record:** Newly generated during the package remediation on 2026-12-16.  
-**AI tool/model:** ChatGPT (GPT-6).  
-**Module owner for team validation:** Nour.  
-**Important:** This is a new review record, not a claim that this prompt was sent in an earlier historical session.
-
 **Prompt used for this review:**
 
 ```text
@@ -46,9 +39,9 @@ The chain order is blocked account → single-payment bounds → daily total →
 
 Accepted the recommendation to verify ordering in the payment service rather than infer it from the chain file. The implementation uses configured values and records an audit event for automatic blocks. A remaining concurrency consideration is whether simultaneous requests can both pass daily/velocity checks before either payment becomes visible; do not claim race-proof fraud limits without a concurrent test or transaction-level protection.
 
-**Status of this record:** the review was prepared on 16 December 2026 against the source files named in the prompt,
-not as a prompt sent by a student in an earlier session. The module owner checked the answer against the brief and
-the tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
+**Status of this record:** prepared on 16 December 2026 with ChatGPT (GPT-6) against the source files named in the
+prompt, not as a prompt a student sent in an earlier session. Nour checked the answer against the brief and the
+tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
 section 2 is illustrative, as the note there says.
 
 ## 5. Final code

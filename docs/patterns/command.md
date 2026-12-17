@@ -19,13 +19,6 @@ while True:                                   # a loop per kind of retry
 
 ## 3. AI-assisted code review prompt and answer
 
-<text></text>
-
-**Review record:** Newly generated during the package remediation on 2026-12-16.  
-**AI tool/model:** ChatGPT (GPT-6).  
-**Module owner for team validation:** Aya.  
-**Important:** This is a new review record, not a claim that this prompt was sent in an earlier historical session.
-
 **Prompt used for this review:**
 
 ```text
@@ -44,9 +37,9 @@ The runner persists a command `kind` and payload, then reconstructs the command 
 
 Accepted the persisted kind/payload design and due-ID snapshot. The answer appropriately avoids serializing Python callables. One limitation remains: `MAX_JOB_ATTEMPTS` is five for retry jobs generally, while notification-specific delivery policy may have a separate three-retry limit. Verify the notification command's own counter and final UNDELIVERED behavior; do not conflate the two retry layers.
 
-**Status of this record:** the review was prepared on 16 December 2026 against the source files named in the prompt,
-not as a prompt sent by a student in an earlier session. The module owner checked the answer against the brief and
-the tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
+**Status of this record:** prepared on 16 December 2026 with ChatGPT (GPT-6) against the source files named in the
+prompt, not as a prompt a student sent in an earlier session. Aya checked the answer against the brief and the
+tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
 section 2 is illustrative, as the note there says.
 
 ## 5. Final code
