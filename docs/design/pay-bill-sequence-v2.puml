@@ -1,0 +1,51 @@
+@startuml
+title Pay a bill: implemented flow with the failure and Unknown alternatives
+actor Customer
+participant "Payment API" as API
+participant "Payment Service" as Pay
+participant "Fraud chain" as Fraud
+participant "Fee Service" as Fees
+participant "Wallet Service" as Wallet
+participant "Biller Adapter" as Adapter
+participant "Biller (mock)" as Biller
+participant "Event bus" as Bus
+participant "Worker\n(Notifications)" as Worker
+
+Customer -> API: POST /payments (Idempotency-Key)
+API -> Pay: pay()
+Pay -> Pay: find key -> replay original result if seen
+Pay -> Wallet: lock wallet row
+Pay -> Fraud: blocked? limits? daily? velocity?
+alt a rule refuses or funds are insufficient
+  Pay --> API: status REJECTED + clear reason
+else accepted
+  Pay -> Fees: calculate fee
+  Pay -> Wallet: HOLD total (available -> held)
+  Pay -> Pay: INITIATED -> FUNDS_HELD -> SENT_TO_BILLER (commit)
+  Pay -> Adapter: pay(reference, amount)
+  Adapter -> Biller: protocol specific request
+  alt Biller confirms
+    Biller --> Adapter: paid
+    Pay -> Wallet: CAPTURE hold, credit fee income and agent commission
+    Pay -> Pay: -> COMPLETED
+    Pay -> Bus: publish PaymentCompleted
+  else Biller refuses
+    Biller --> Adapter: refused (error code)
+    Pay -> Pay: -> FAILED
+    Pay -> Wallet: RELEASE hold
+    Pay -> Pay: -> REFUNDED
+    Pay -> Bus: publish PaymentFailed(reason)
+  else No answer within timeout (10 s)
+    Adapter --> Pay: TIMEOUT
+    Pay -> Pay: -> UNKNOWN (hold stays reserved)
+    Pay -> Pay: schedule re-query after 1, 5, 15 minutes
+  else TopUpNet: accepted
+    Adapter --> Pay: PENDING (stay SENT_TO_BILLER)
+    Biller -> API: callback success/failed (duplicates ignored)
+  end
+end
+Pay --> API: payment + outcome
+API --> Customer: 201 / 200 (replay)
+Bus -> Worker: PaymentCompleted / PaymentFailed
+Worker -> Customer: SMS + push (retried 3 times, then UNDELIVERED)
+@enduml

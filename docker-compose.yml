@@ -1,15 +1,6 @@
+# One command starts everything:  docker compose up --build
+# api: http://localhost:8000/docs   mock billers: 9001 ElectroCo, 9002 AquaCo, 9003 TopUpNet
 services:
-  app:
-    build: .
-    container_name: paylink-app
-    ports:
-      - "8000:8000"
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgresql://paylink:paylink@db:5432/paylink
-
   db:
     image: postgres:16
     container_name: paylink-db
@@ -17,15 +8,66 @@ services:
       POSTGRES_USER: paylink
       POSTGRES_PASSWORD: paylink
       POSTGRES_DB: paylink
-    ports:
-      - "5432:5432"
+    ports: ["5432:5432"]
+    volumes: [postgres_data:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U paylink -d paylink"]
       interval: 5s
       timeout: 5s
-      retries: 5
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+      retries: 10
+
+  electroco:
+    build: ./mock_billers/electroco
+    container_name: paylink-electroco
+    environment:
+      ELECTROCO_SECRET: electroco-dev-secret
+    ports: ["9001:9001"]
+
+  aquaco:
+    build: ./mock_billers/aquaco
+    container_name: paylink-aquaco
+    ports: ["9002:9002"]
+
+  topupnet:
+    build: ./mock_billers/topupnet
+    container_name: paylink-topupnet
+    ports: ["9003:9003"]
+
+  app:
+    build: .
+    image: paylink-app:latest
+    container_name: paylink-app
+    environment: &app-env
+      DATABASE_URL: postgresql://paylink:paylink@db:5432/paylink
+      EVENT_DISPATCH: worker           # notifications/reconciliation are handled by the worker
+      ELECTROCO_URL: http://electroco:9001
+      ELECTROCO_API_VERSION: v2
+      ELECTROCO_SECRET: electroco-dev-secret
+      AQUACO_URL: http://aquaco:9002
+      TOPUPNET_URL: http://topupnet:9003
+      CALLBACK_BASE_URL: http://app:8000
+      SEED_DEMO: "1"
+      WEB_CONCURRENCY: "4"
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      electroco: {condition: service_started}
+      aquaco: {condition: service_started}
+      topupnet: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  worker:
+    image: paylink-app:latest
+    container_name: paylink-worker
+    command: ["python", "-m", "app.worker"]
+    environment: *app-env
+    depends_on:
+      app: {condition: service_healthy}
 
 volumes:
   postgres_data:
