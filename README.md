@@ -17,7 +17,8 @@ python tools/smoke.py              # registers a customer, pays all 3 billers, s
 * API documentation (Swagger): <http://localhost:8000/docs>
 * Mock billers: ElectroCo <http://localhost:9001/docs> · AquaCo `:9002` · TopUpNet `:9003`
 * Demo data (created by `SEED_DEMO=1`): customer `Sara Demo` (phone `01000000001`, funded 5,000 EGP, id 1) and `Demo Agent`.
-* Customer registration accepts an optional `email` field; customers with an email address receive SMS, email and push notifications. Without an email address, SMS and push remain enabled.\n\nAuthentication is simulated with headers: `X-Role: customer|agent|admin|support` and `X-Actor-Id: <id>`.
+* Customer registration accepts an optional `email` field; customers with an email address receive SMS, email and push notifications. Without an email address, SMS and push remain enabled.
+* Authentication is simulated with headers: `X-Role: customer|agent|admin|support` and `X-Actor-Id: <id>`.
 
 ```bash
 # pay an electricity bill as customer 1

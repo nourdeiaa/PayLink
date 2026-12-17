@@ -31,12 +31,19 @@ change. `git log --oneline -- app/modules/billers/electroco_v2.py` returns a sin
 the complete Phase 2 code; the v2 work was not committed separately. We do not claim a history that does not exist.
 
 What we did instead: the v1-only state is kept on the branch `evidence/electroco-v1-only` (an evidence branch, **not**
-part of `main` and not in the submitted history chain). It is `main` with the ElectroCo v2 pieces removed. The diff
-between it and `main` is therefore the exact size of the v2 change, and anyone can reproduce it:
+part of `main` and not in the submitted history chain). It is the submission code with the ElectroCo v2 pieces removed.
+The diff between it and the submission commit `7058ff9` is therefore the exact size of the v2 change, and anyone can
+reproduce it:
 
 ```bash
-git diff --stat evidence/electroco-v1-only..main
+git diff --stat evidence/electroco-v1-only..7058ff9
 ```
+
+In a fresh clone, fetch the branch first: `git fetch origin evidence/electroco-v1-only:evidence/electroco-v1-only`. It is on
+the remote, not in `main`'s history.
+
+The comparison commit is `7058ff9`, not the tip of `main`: its code is identical to the audited `5ddf0a5`, and the commits
+after it change documentation only, so `..main` would list the documentation files as well (12 files instead of 7).
 
 Real output:
 
