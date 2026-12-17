@@ -128,8 +128,8 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Deploy the full stack (build, start, health check, automatic rollback)
-        shell: bash
-        run: bash scripts/deploy.sh
+        shell: powershell
+        run: '& "$env:ProgramFiles\Git\bin\bash.exe" scripts/deploy.sh'
 
       - name: Smoke test the deployed stack
         run: |
