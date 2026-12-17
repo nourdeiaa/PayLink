@@ -119,14 +119,16 @@ jobs:
     name: Deploy locally with health check and rollback
     needs: [test, images]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    # GitHub-hosted runner so a push to main always finishes green.
-    # If the team registers a self-hosted runner, change this to: runs-on: self-hosted
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paylink-deploy]
+
+    env:
+      COMPOSE_PROJECT_NAME: paylink-demo
 
     steps:
       - uses: actions/checkout@v6
 
       - name: Deploy the full stack (build, start, health check, automatic rollback)
+        shell: bash
         run: bash scripts/deploy.sh
 
       - name: Smoke test the deployed stack
@@ -138,6 +140,4 @@ jobs:
         if: failure()
         run: docker compose logs --tail=100
 
-      - name: Stop the stack
-        if: always()
-        run: docker compose down -v
+     
