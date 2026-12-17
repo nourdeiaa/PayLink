@@ -3,8 +3,9 @@
 > **Status, 17 December 2026.** These notes describe the package as it was reviewed from a source archive without Git
 > history. That gap is now closed for most items: the repository has the real history and the hashes are in
 > `docs/tdd-evidence.md`, every `[TEAM TO FILL]` in `docs/report/report.md` is filled and the PDF is rebuilt (5 pages), the
-> Phase 2 prompt log has 11 entries, the ElectroCo v2 size is measured, and the green pipeline run is linked in the report.
-> Still open, and stated as such in the report: the rollback rehearsal and the 8-minute demo video.
+> Phase 2 prompt log has 11 entries, the ElectroCo v2 size is measured, the green pipeline run is linked in the report, and
+> the local deployment and automatic rollback were rehearsed on a team laptop (`docs/deploy-rehearsal.md`). Still open: the
+> 8-minute demo video.
 
 ## Changes made in this corrected package
 
