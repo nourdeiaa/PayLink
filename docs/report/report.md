@@ -108,7 +108,7 @@ recommended for a real launch because availability and horizontal scaling matter
 
 ElectroCo v2 renames fields, moves amounts to piasters and requires HMAC-SHA256 signed requests. It was absorbed by one new adapter (`billers/electroco_v2.py`), the version selector (`billers/electroco.py`),
 one line in the factory registry, two settings, and the mock server. **No other module changed**; the same payment tests pass for v1 and v2, and an architecture test fails if any module outside `billers/` names an adapter.
-Seven files, 164 insertions and 4 deletions, measured on the branch `evidence/electroco-v1-only` (an evidence branch that is `main` with the v2 pieces removed, not part of `main`'s history) with `git diff --stat evidence/electroco-v1-only..main`:
+Seven files, 164 insertions and 4 deletions, measured on the branch `evidence/electroco-v1-only` (an evidence branch that is the submission code with the v2 pieces removed, not part of `main`'s history) with `git diff --stat evidence/electroco-v1-only..7058ff9`:
 
 ```
  app/config.py                       |  8 +++++
@@ -121,7 +121,9 @@ Seven files, 164 insertions and 4 deletions, measured on the branch `evidence/el
  7 files changed, 164 insertions(+), 4 deletions(-)
 ```
 
-The full test suite on that branch ran 185 cases with no failure (190 on `main`; the five v2-only cases do not exist there), so nothing outside the integration depends on v2. There is no commit range in this repository that isolates the change: `git log -- app/modules/billers/electroco_v2.py` returns only `dc7f3b3`, the commit that restored the complete Phase 2 code. `docs/change-request-electroco-v2.md` records the method and the two automated tests that state the rule.
+In a fresh clone, fetch the evidence branch first (`git fetch origin evidence/electroco-v1-only:evidence/electroco-v1-only`); it is on the remote, not in `main`'s history.
+
+The comparison commit is `7058ff9`, not the tip of `main`: its code is identical to the audited `5ddf0a5`, and every commit after it changes documentation only, so comparing with the tip would list the documentation files too (12 files instead of 7). The full test suite on that branch ran 185 cases with no failure (190 on `main`; the five v2-only cases do not exist there), so nothing outside the integration depends on v2. There is no commit range in this repository that isolates the change: `git log -- app/modules/billers/electroco_v2.py` returns only `dc7f3b3`, the commit that restored the complete Phase 2 code. `docs/change-request-electroco-v2.md` records the method and the two automated tests that state the rule.
 
 ## 7. Quality analysis
 
