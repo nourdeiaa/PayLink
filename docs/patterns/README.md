@@ -24,4 +24,13 @@ Seven patterns are applied, each for a concrete problem (the brief asks for at l
 | Observer | app/modules/events/service.py (subscribe, publish, dispatch_pending), app/modules/notifications/handlers.py (observers), app/bootstrap.py (wiring) |
 | Command | app/modules/retry/service.py (Command, register, schedule, run_due), app/modules/payments/commands.py (RequeryPaymentCommand), app/modules/notifications/commands.py (RetryNotificationCommand) |
 
-The repository contains seven pattern implementations and note structures. The implementation mapping is documented here, but the notes are **not submission-complete** until each selected pattern includes the team's actual pre-refactoring code, the exact AI prompt and answer, and a critique grounded in the code review. Do not invent historical prompts or claim an illustrative snippet was the original code. The brief requires at least five fully evidenced patterns; completing all seven is recommended.
+The repository contains seven pattern implementations, and each note carries the problem, the code the pattern replaces, the AI review prompt and answer, our critique of the answer, the final code and the tests that verify it.
+
+Two honest limits, stated here and in the report (section 3):
+
+* **The "code before" in each note is illustrative.** No commit in this repository contains a pre-pattern version of these
+  modules: they were introduced complete, and the repository was reset once (`cd23342`) and the code restored in `dc7f3b3`.
+  The snippet shows the shape the pattern replaces; it is not presented as our earlier code.
+* **The review records are dated 16 December 2026** and were prepared against the source files named in each prompt, not
+  as prompts a student sent in November. Each note says so, and `docs/prompt-log.md` marks them as contemporaneous with
+  that review session.

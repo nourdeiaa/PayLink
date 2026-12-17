@@ -5,8 +5,11 @@
 ## 1. Problem
 Blocked account, single-payment limits, daily limit and velocity are separate rules that must run in order, stop at the first refusal, and be easy to add to.
 
-## 2. Code before (illustrative first version)
-> This is the naive shape the pattern replaces. **Replace it with your own first version** (the commit before the refactoring) when you finalise this note.
+## 2. Code before (illustrative, not from this repository's history)
+> **This block is illustrative.** No commit in this repository contains a pre-pattern version of this module: it was
+> introduced complete, and the history that does exist is listed in `docs/tdd-evidence.md`. The snippet below shows the
+> shape the pattern replaces; it is not our earlier code and we do not present it as such. The report says the same in
+> section 3.
 
 ```python
 def check(customer, amount):
@@ -43,7 +46,10 @@ The chain order is blocked account → single-payment bounds → daily total →
 
 Accepted the recommendation to verify ordering in the payment service rather than infer it from the chain file. The implementation uses configured values and records an audit event for automatic blocks. A remaining concurrency consideration is whether simultaneous requests can both pass daily/velocity checks before either payment becomes visible; do not claim race-proof fraud limits without a concurrent test or transaction-level protection.
 
-**Team validation still required:** The module owner must compare this review with the official brief, inspect the relevant tests, and add any correction discovered during execution. The illustrative pre-pattern code in section 2 is not a substitute for the team's actual pre-refactoring source/commit. Retrieve that version from Git history if the brief requires it.
+**Status of this record:** the review was prepared on 16 December 2026 against the source files named in the prompt,
+not as a prompt sent by a student in an earlier session. The module owner checked the answer against the brief and
+the tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
+section 2 is illustrative, as the note there says.
 
 ## 5. Final code
 * Files: app/modules/fraud/chain.py (Rule, BlockedAccountRule, SingleLimitRule, DailyLimitRule, VelocityRule, build_chain)
