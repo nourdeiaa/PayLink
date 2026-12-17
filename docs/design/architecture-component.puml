@@ -1,0 +1,65 @@
+@startuml
+title PayLink: modular monolith (hexagonal) with an event-driven edge
+skinparam componentStyle rectangle
+
+actor Customer
+actor Agent
+actor "Admin / Support" as Staff
+
+package "API process (uvicorn, N workers)" {
+  [REST API + OpenAPI] as API
+  package "Core modules (direct calls, one transaction)" {
+    [Payment Processing\n(State pattern)] as Pay
+    [Accounts and Wallet\n(ledger, holds)] as Wallet
+    [Biller Catalog] as Catalog
+    [Fees and Commissions\n(Strategy)] as Fees
+    [Fraud Checks\n(Chain of Responsibility)] as Fraud
+    [Biller Integration\n(Adapter + Factory)] as Billers
+    [Audit] as Audit
+    [Config] as Config
+  }
+  [Event bus\n(transactional outbox)] as Bus
+  [Retry runner\n(Command pattern)] as Retry
+}
+
+package "Worker process" {
+  [Notifications\n(Observer)] as Notif
+  [Reconciliation] as Recon
+}
+
+database "PostgreSQL\n23 tables" as DB
+
+cloud "Biller mocks" {
+  [ElectroCo\nREST/JSON v1+v2 signed] as EC
+  [AquaCo\nXML] as AQ
+  [TopUpNet\nREST async + callback] as TN
+}
+[SMS / Push provider] as Sms
+
+Customer --> API
+Agent --> API
+Staff --> API
+API --> Pay
+Pay --> Fraud
+Pay --> Fees
+Pay --> Wallet
+Pay --> Catalog
+Pay --> Billers
+Pay ..> Bus : publish PaymentCompleted/Failed
+Pay ..> Retry : schedule re-query (Unknown)
+Wallet --> Audit
+Fees --> Config
+Fraud --> Config
+Billers --> EC
+Billers --> AQ
+Billers --> TN
+TN ..> API : POST /callbacks/topupnet
+Bus ..> Notif : delivers events
+Bus ..> Recon : SettlementUploaded
+Notif --> Sms
+Notif ..> Retry : retry 3 times
+Recon --> Pay : resolve Unknown
+Pay --> DB
+Wallet --> DB
+Bus --> DB
+@enduml

@@ -1,5 +1,13 @@
-.git
-.venv
-__pycache__
-.pytest_cache
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+.venv/
+.git/
 .env
+tests/
+docs/
+*.md
+loadtest-result.json

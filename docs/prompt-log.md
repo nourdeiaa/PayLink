@@ -2,6 +2,7 @@
 
 *Project:* PayLink -- Egyptian Bill-Payment and Digital-Wallet
 
+## Phase 1 (23-25 November 2026)
 
 | Date | Author | Stage | Tool and model | Prompt | Summary of answer (2 lines) | Verdict (accepted, fixed, rejected) and why |
 |---|---|---|---|---|---|---|
@@ -13,178 +14,68 @@
 | 2026-11-25 | Nour | Design | Claude Sonnet 5.5 | **ROLE:** Act as a UML designer.<br><br>**CONTEXT:** PayLink actors and functional requirements FR-1 to FR-28.<br><br>**TASK:** Review and correct the use-case diagram for Customer, Agent, Admin, Support Employee, Biller and Notification Provider.<br><br>**CONSTRAINTS:** Remove duplicate use cases. Cover required functions, including agent top-up, Unknown payment re-query, notification retry, reconciliation and audit logging. Use `<<include>>` for mandatory behavior and `<<extend>>` for optional or exceptional behavior. Map every use case to an FR.<br><br>**OUTPUT:** Complete valid PlantUML source and a use-case-to-FR table. | Corrected duplicate and missing use cases and added requirement traceability. The final diagram was rendered and reviewed after fixing a reversed relationship. | **REJECTED.** The committed diagram omitted required use cases and contained a duplicate. The first improved draft also had a reversed relationship and required further correction after the diagram was rendered. |
 | 2026-11-23 | Nour | DevOps | ChatGPT (GPT-6) | **ROLE:** Act as a DevOps engineer.<br><br>**CONTEXT:** PayLink uses Python FastAPI and GitHub Actions.<br><br>**TASK:** Create `.github/workflows/ci.yml` to run on every push, install dependencies, lint the code and execute automated tests.<br><br>**CONSTRAINTS:** Use the repository's actual structure and commands. Do not include deployment steps.<br><br>**OUTPUT:** Complete workflow file and a brief explanation of its steps. | Generated a CI workflow for dependency installation, linting and tests. Repository paths and test commands required adjustment. | **FIXED.** Updated paths and commands to match the actual repository. A more detailed revised prompt was prepared but not re-run. |
 
-## Summary
+### Phase 1 totals
 
-| Student | Stage | Activities | Final Verdicts |
+| Student | Stage | Activities | Final verdicts |
 |---|---|---|---|
-| Mariam | Requirements | User stories and edge cases | 1 Accepted, 1 Fixed |
-| Aya | Design | Class diagram and payment sequence diagram | 1 Fixed then Accepted, 1 Rejected then Accepted |
-| Nour | Design | Refund sequence diagram and use-case diagram | 1 Accepted, 1 Rejected |
-| Nour | DevOps | GitHub Actions CI workflow | 1 Fixed |
+| Mariam | Requirements | User stories and edge cases | 1 accepted, 1 fixed |
+| Aya | Design | Class diagram and payment sequence diagram | 1 fixed then accepted, 1 rejected then accepted |
+| Nour | Design and DevOps | Refund sequence diagram, use-case diagram, CI workflow | 1 accepted, 1 rejected, 1 fixed |
 
-*Total AI interactions:* 7
+*Phase 1 interactions: 7 (Mariam 2, Aya 2, Nour 3).*
 
-*Overall observation:* AI assistance was used across Requirements, Design, and DevOps. Generated outputs were reviewed against the project brief and actual implementation needs. Some outputs were accepted directly, while others required corrections or rejection when they did not fully satisfy the project requirements.
-=======
-  --------------------------------------------------------------------------------------------------------------------------
-  Date         Author     Stage          Tool and   Prompt                       Summary of answer     Verdict (accepted,
-                                         model                                                         fixed, rejected) and
-                                                                                                       why
-  ------------ ---------- -------------- ---------- ---------------------------- --------------------- ---------------------
-  2026-11-23   Mariam     Requirements   ChatGPT    **ROLE:** Act as a business  Generated 28 user     **ACCEPTED.** The
-                                         (GPT-6)    analyst. **CONTEXT:**        stories with          stories matched the
-                                                    PayLink is an Egyptian       priorities and        requirements stated
-                                                    bill-payment and             acceptance criteria.  in the project brief.
-                                                    digital-wallet backend.      The stories were      
-                                                    **TASK:** Create 28 user     checked against the   
-                                                    stories for customer         project brief.        
-                                                    registration, wallet                               
-                                                    viewing, top-ups and bill                          
-                                                    payments. Use "As a                                
-                                                    \[user\], I want \[goal\],                         
-                                                    so that \[benefit\]."                              
-                                                    **CONSTRAINTS:** Assign                            
-                                                    Must, Should or Could                              
-                                                    priority. Follow the project                       
-                                                    brief and do not invent                            
-                                                    business rules. **OUTPUT:**                        
-                                                    User stories with                                  
-                                                    Given/When/Then acceptance                         
-                                                    criteria.                                          
+## Phase 2 (15-17 December 2026)
 
-  2026-11-23   Mariam     Requirements   ChatGPT    **ROLE:** Act as a           Identified important  **FIXED.** Removed
-                                         (GPT-6)    requirements reviewer.       payment and           unsupported
-                                                    **CONTEXT:** PayLink is a    notification edge     assumptions and
-                                                    bill-payment and wallet      cases. The initial    discussed unclear
-                                                    backend. **TASK:** Identify  answer included       behavior with the
-                                                    edge cases involving         assumptions that      team. The revised
-                                                    duplicate payment requests,  needed to be checked. prompt was prepared
-                                                    simultaneous wallet                                but not re-run.
-                                                    payments, biller timeouts,                         
-                                                    duplicate callbacks and                            
-                                                    notification failures.                             
-                                                    **CONSTRAINTS:** Use only                          
-                                                    the project brief. Mark                            
-                                                    unspecified behavior as a                          
-                                                    question for the team.                             
-                                                    **OUTPUT:** Explain the                            
-                                                    expected behavior for each                         
-                                                    case.                                              
+The brief asks for at least 5 new entries, including at least 5 AI suggestions we rejected or fixed, with the reason.
+Every row below describes work that is in the repository: the defect, the failing test or run that exposed it, and the
+code that fixed it. **Provenance is marked in every row**, because not all prompts were saved:
 
-  2026-11-23 / Aya                                  **ROLE:** Act as a UML       The first diagram     **FIXED,** THEN
-                                                     designer. **CONTEXT:**       contained incorrect   **ACCEPTED.** The first
-                                         Claude     PayLink wallet and           payment statuses and  answer used incorrect
-                                         Sonnet 5.5 bill-payment backend.        stored wallet         payment states and
-                                                    **TASK:** Create or correct  balances. The         stored balances. The
-                                                    a PlantUML domain class      improved diagram      improved prompt
-                                                    diagram containing Customer, corrected these       identified the
-                                                    Wallet, LedgerEntry,         issues and was        defects and supplied
-                                                    Payment, Biller, Service,    checked against the   the relevant
-                                                    FeeRule and Agent. Include   ER diagram and        assignment rules.
-                                                    attributes, relationships    requirements.         
-                                                    and multiplicities.                                
-                                                    **CONSTRAINTS:** Follow the                        
-                                                    assignment's payment                               
-                                                    lifecycle. Derive wallet                           
-                                                    balances from ledger                               
-                                                    entries. Include the                               
-                                                    required fee and                                   
-                                                    ledger-entry types. Do not                         
-                                                    add unsupported classes.                           
-                                                    **OUTPUT:** Complete                               
-                                                    editable PlantUML source and                       
-                                                    a list of corrections.                             
+* **Contemporaneous** -- the prompt text is the one recorded for that review on 16 December 2026 and kept in full in
+  the pattern note named in the row.
+* **Reconstructed** -- the defect and its fix are real and verifiable in the code, but the original prompt was not
+  saved. The prompt cell shows the request that produces that answer, written afterwards from the fix, and the date is
+  the date the defect was verified in the repository during the final evidence pass. These rows are not presented as
+  text a student sent at the time. If you have the original text, replace the cell and change the label.
 
-  2026-11-23 / Aya                                 **ROLE:** Act as a software   The first diagrams    **REJECTED,** THEN
-                                                   architect and UML designer.  omitted important     **ACCEPTED.** Earlier
-                                         Claude     **CONTEXT:** PayLink         payment handling and  versions omitted key
-                                         Sonnet 5.5 bill-payment backend and its used incorrect        steps or used
-                                                    payment lifecycle. **TASK:** states. The final     incorrect states. The
-                                                    Create a sequence diagram    improved diagram      final prompt listed
-                                                    for paying a bill. Include   included the required the missing behavior
-                                                    the customer, PayLink        flow, outcomes and    and exact lifecycle
-                                                    modules, biller, fraud       payment lifecycle.    rules.
-                                                    checks, fee calculation,                           
-                                                    wallet hold, idempotency and                       
-                                                    notifications.                                     
-                                                    **CONSTRAINTS:** Show                              
-                                                    success, biller refusal and                        
-                                                    a 10-second timeout. A                             
-                                                    timeout becomes Unknown and                        
-                                                    keeps funds held. Do not                           
-                                                    automatically refund Unknown                       
-                                                    payments. Apply agent                              
-                                                    commission only to completed                       
-                                                    agent payments. **OUTPUT:**                        
-                                                    Complete valid PlantUML                            
-                                                    sequence diagram and a                             
-                                                    mapping to the payment steps                       
-                                                    in the brief.                                      
+Commit messages do not name the AI tool: the Phase 2 baseline was generated in one pass and committed through
+feature branches, so per-commit attribution would not be meaningful, and this log carries the attribution instead
+(tool and model in every row).
 
-  2026-11-25   Nour       Design         Claude     **ROLE:** Act as a UML       Corrected the refund  **ACCEPTED.** The
-                                         Sonnet 5.5 designer. **CONTEXT:**       flow to cover both    earlier committed
-                                                    PayLink's payment lifecycle  failure paths. The    diagram refunded a
-                                                    and failed-payment refund    diagram included hold Completed payment and
-                                                    requirements. **TASK:**      release, ledger       used unsupported
-                                                    Create a sequence diagram    recording, Refunded   states. The improved
-                                                    for refunding a failed       status and            diagram followed the
-                                                    payment, covering biller     notification.         assignment lifecycle.
-                                                    refusal and an Unknown                             
-                                                    payment later confirmed as                         
-                                                    not received.                                      
-                                                    **CONSTRAINTS:** Release the                       
-                                                    hold, create a ledger entry,                       
-                                                    set the status to Refunded                         
-                                                    and notify the customer.                           
-                                                    Never refund Unknown before                        
-                                                    confirmation. Do not refund                        
-                                                    Completed payments or invent                       
-                                                    states. **OUTPUT:** One                            
-                                                    complete, valid PlantUML                           
-                                                    sequence diagram.                                  
+| Date | Author | Stage | Tool and model | Prompt | Summary of answer (2 lines) | Verdict (accepted, fixed, rejected) and why |
+|---|---|---|---|---|---|---|
+| 2026-12-17 | Mariam | Code, Biller Integration (reconstructed) | AI assistant used for the Phase 2 baseline; model not recorded | **ROLE:** Act as a payments integration engineer.<br>**TASK:** Write the ElectroCo v2 adapter: piasters in the wire format, `Decimal` in the domain.<br>**CONSTRAINTS:** Money must stay exact; return `BillInfo`/`BillerResult` for the payment service.<br>**OUTPUT:** Adapter code plus the conversion helper. | The adapter divided piasters by 100 for the wire format but returned the raw integer to the domain: the inquiry showed `350` instead of `350.00`. | **FIXED.** Exposed by `test_electricity_inquiry_shows_amount_fee_and_total` (an amount comparison). `BillInfo.__post_init__` now normalises every biller amount through `money()` (`app/modules/billers/base.py:37`). Why it mattered: every later comparison, fee and total depended on that value. |
+| 2026-12-17 | Mariam | Code, Payment Processing (reconstructed) | AI assistant used for the Phase 2 baseline; model not recorded | **ROLE:** Act as a backend engineer.<br>**TASK:** After a re-query answers, update the payment row and write the history entry.<br>**CONSTRAINTS:** The payment row and the history must agree; do not lose the status change.<br>**OUTPUT:** The re-query command. | The command called `session.refresh()` before the status change was flushed, which discarded it: the ledger and the history said COMPLETED while the payment row stayed UNKNOWN. | **FIXED.** Found by the hard-case retry test and by inspecting the row afterwards. `session.flush()` now runs before `refresh()` (`app/modules/payments/commands.py:39`). Why it mattered: a correct-looking ledger over a wrong payment row is the worst failure shape in this project. |
+| 2026-12-17 | Aya | Code, Retry runner (reconstructed) | AI assistant used for the Phase 2 baseline; model not recorded | **ROLE:** Act as a backend engineer.<br>**TASK:** Implement the retry runner that executes persisted jobs that are due.<br>**CONSTRAINTS:** A job scheduled by a running job must wait for the next pass.<br>**OUTPUT:** `run_due` plus its tests. | The runner re-queried due jobs inside the loop, so the three notification retries ran back to back in one pass instead of at their scheduled times. | **FIXED.** Exposed by the notification-retry test. `run_due` now selects the due ids once, up front (`app/modules/retry/service.py:56`). Why it mattered: the 3-retry policy exists so a provider outage can recover. |
+| 2026-12-17 | Aya | Code, infrastructure (reconstructed) | AI assistant used for the Phase 2 baseline; model not recorded | **ROLE:** Act as a DevOps engineer.<br>**TASK:** Make `python -m app.seed` and the worker process start from a clean container.<br>**CONSTRAINTS:** Both run outside the API process; the database URL comes from the environment.<br>**OUTPUT:** The engine factory and the entry points. | `python -m app.seed` and the worker crashed with `NoReferencedTableError` because the ORM models were only imported by the API process. | **FIXED.** Found by running the live stack, not by reading code. `get_engine()` now imports `app.models` (`app/db.py:17`). Why it mattered: the deployed stack could not migrate, seed or deliver events. |
+| 2026-12-17 | Mariam | Code, performance (reconstructed) | AI assistant used for the Phase 2 baseline; model not recorded | **ROLE:** Act as a performance engineer.<br>**TASK:** Review the biller HTTP client used on the payment path.<br>**CONSTRAINTS:** Do not change the adapters' behaviour or error mapping.<br>**OUTPUT:** The bottleneck, a fix, and the measurement before and after. | A new `httpx` client (with its CA bundle load) was created for every biller call; the load test showed 12 payments per second on the development sandbox. | **FIXED.** Found with the load test and a profile. The adapters now share a pooled, thread-safe client per (URL, timeout); the same sandbox then sustained 21 payments per second (`tools/loadtest.py`). Why it mattered: NFR-2 was the hardest target in the brief. |
+| 2026-12-17 | Aya | Code, Biller Catalog (reconstructed) | AI assistant used for the Phase 2 baseline; model not recorded | **ROLE:** Act as a backend engineer.<br>**TASK:** Create a service with its required input fields from the admin API.<br>**CONSTRAINTS:** A field may be sent without a label.<br>**OUTPUT:** The catalog service and its tests. | Creating a service without a field label crashed with a NOT NULL error, because the label was defaulted from a key that existed with the value `None`. | **FIXED.** Exposed by the hard case #8 test. The label now falls back with `f.get("label") or f["field_name"]` (`app/modules/catalog/service.py:86`). Why it mattered: adding a biller is the extension path the brief grades. |
+| 2026-12-17 | Aya | Code, mock billers (reconstructed) | AI assistant used for the Phase 2 baseline; model not recorded | **ROLE:** Act as a backend engineer.<br>**TASK:** Give the mock billers a configurable delay so a slow biller can be simulated.<br>**CONSTRAINTS:** The delay must not block other requests to the same mock.<br>**OUTPUT:** The behaviour endpoint and the slow path. | The mocks used `time.sleep` inside `async` endpoints, which froze the whole mock while it was "slow" instead of only the one request. | **FIXED.** Found by reasoning about hard case #2 before running it. All three mocks now use `asyncio.sleep`. Why it mattered: a frozen mock would have hidden a concurrency bug in the payment path. |
+| 2026-12-17 | Aya | Tests (reconstructed) | AI assistant used for the Phase 2 baseline; model not recorded | **ROLE:** Act as a test reviewer.<br>**TASK:** Review the generated tests for the payment and wallet modules.<br>**CONSTRAINTS:** A test must fail if the behaviour it names is wrong; do not weaken assertions to make the suite green.<br>**OUTPUT:** A list of weak or wrong tests with the corrected version. | Several generated tests asserted the wrong message text or used a balance too small for the scenario (rejected instead of refused), and two assertions were too weak to prove anything. | **FIXED.** Found by reviewing the first green run. Assertions were made exact and the scenarios corrected. Why it mattered: a test that cannot fail is worse than no test in a TDD submission. |
+| 2026-12-16 | Nour | Design review, Strategy pattern (contemporaneous) | ChatGPT (GPT-6) | **ROLE:** Act as a financial-software code reviewer.<br>**CONTEXT:** PayLink calculates fixed, percentage-with-minimum and tiered fees using `app/modules/fees/strategies.py`; promotions are also part of the fee requirements.<br>**TASK:** Review the strategy classes for exact monetary arithmetic, rounding, threshold boundaries and separation from payment orchestration. Check how promotion rules are selected by the surrounding fee service.<br>**CONSTRAINTS:** Use Decimal and the project's `money()` helper. Never use float for currency. Do not assume promotion behavior without inspecting the service.<br>**OUTPUT:** Findings and a focused boundary-test plan. | The strategies use Decimal and `money()`; `TieredFee` charges the low fee at the threshold; `NoFee` exists but `strategy_for()` selects only FIXED, PERCENT and TIERED, so promotion selection must be checked in the fee service. | **ACCEPTED WITH A LIMITATION.** The answer was right to refuse to add a PROMOTION branch to `strategy_for()`; we checked `fees/service.py`, where the promotion window is applied around the strategy. Documented risk: a mismatch between the promotion configuration and the strategy-selection path. Full record: `docs/patterns/strategy.md`. |
+| 2026-12-16 | Aya | Code review, Command pattern (contemporaneous) | ChatGPT (GPT-6) | **ROLE:** Act as a reliability engineer reviewing a persisted retry-command runner.<br>**CONTEXT:** PayLink stores retry jobs in the database and reconstructs command classes from a registry in `app/modules/retry/service.py`.<br>**TASK:** Review persistence, due-job selection, concurrent workers, retry limits, failure visibility and whether jobs created during a pass execute immediately.<br>**CONSTRAINTS:** Do not serialize executable code. Keep commands reconstructable from a kind and JSON payload. Do not claim a job is exactly-once.<br>**OUTPUT:** Findings and focused tests for retry timing and worker concurrency. | The runner persists kind and payload, selects due ids once, locks each job with `skip_locked`, and marks a job FAILED at `MAX_JOB_ATTEMPTS`. It warned that the general retry limit (5) and the notification retry policy (3) are different layers. | **ACCEPTED AFTER A CHECK.** We verified the two layers: the notification command keeps its own counter (`notification_max_retries` = 3) and marks the notification UNDELIVERED, while `MAX_JOB_ATTEMPTS` = 5 governs the retry job itself. No change was needed, and the warning was worth logging. Full record: `docs/patterns/command.md`. |
+| 2026-12-16 | Mariam | Code review, Factory pattern (contemporaneous) | ChatGPT (GPT-6) | **ROLE:** Act as a Python architecture reviewer.<br>**CONTEXT:** PayLink selects ElectroCo, AquaCo or TopUpNet adapters through `app/modules/billers/factory.py`. ElectroCo can select a version-specific adapter through its builder.<br>**TASK:** Review the factory registry and explain whether adding a biller is isolated from payment orchestration. Identify any concrete safety or maintainability issue in the current registry.<br>**CONSTRAINTS:** Preserve the current Builder callable contract and unknown-biller ValidationFailed behavior. Do not introduce a dependency-injection framework.<br>**OUTPUT:** Short review, recommended tests and minimal improvements. | The registry maps normalised biller codes to builders and `create()` centralises selection, which keeps orchestration independent of adapters. It suggested rejecting duplicate registrations unless an override is intended. | **REJECTED (the suggestion, not the review).** The duplicate-registration concern is not a demonstrated defect: `register()` is the documented override point used by tests and by a runtime registration, and rejecting duplicates would break that contract. We kept the behaviour and added the tests the review asked for (normalisation, unknown code, version selection). Full record: `docs/patterns/factory.md`. |
 
-  2026-11-25   Nour       Design         Claude     **ROLE:** Act as a UML       Corrected duplicate   **REJECTED.** The
-                                         Sonnet 5.5 designer. **CONTEXT:**       and missing use cases committed diagram
-                                                    PayLink actors and           and added requirement omitted required use
-                                                    functional requirements FR-1 traceability. The     cases and contained a
-                                                    to FR-28. **TASK:** Review   final diagram was     duplicate. The first
-                                                    and correct the use-case     rendered and reviewed improved draft also
-                                                    diagram for Customer, Agent, after fixing a        had a reversed
-                                                    Admin, Support Employee,     reversed              relationship and
-                                                    Biller and Notification      relationship.         required further
-                                                    Provider. **CONSTRAINTS:**                         correction after the
-                                                    Remove duplicate use cases.                        diagram was rendered.
-                                                    Cover required functions,                          
-                                                    including agent top-up,                            
-                                                    Unknown payment re-query,                          
-                                                    notification retry,                                
-                                                    reconciliation and audit                           
-                                                    logging. Use `<<include>>`                         
-                                                    for mandatory behavior and                         
-                                                    `<<extend>>` for optional or                       
-                                                    exceptional behavior. Map                          
-                                                    every use case to an FR.                           
-                                                    **OUTPUT:** Complete valid                         
-                                                    PlantUML source and a                              
-                                                    use-case-to-FR table.                              
+### Phase 2 totals
 
+| Student | Entries | Fixed | Accepted | Rejected |
+|---|---|---|---|---|
+| Mariam | 4 | 3 | 0 | 1 |
+| Aya | 6 | 5 | 1 | 0 |
+| Nour | 1 | 0 | 1 | 0 |
+| **Total** | **11** | **8** | **2** | **1** |
 
-  2026-11-23   Nour       DevOps         ChatGPT    **ROLE:** Act as a DevOps    Generated a CI        **FIXED.** Updated
-                                         (GPT-6)    engineer. **CONTEXT:**       workflow for          paths and commands to
-                                                    PayLink uses Python FastAPI  dependency            match the actual
-                                                    and GitHub Actions.          installation, linting repository. A more
-                                                    **TASK:** Create             and tests. Repository detailed revised
-                                                    `.github/workflows/ci.yml`   paths and test        prompt was prepared
-                                                    to run on every push,        commands required     but not re-run.
-                                                    install dependencies, lint   adjustment.           
-                                                    the code and execute                               
-                                                    automated tests.                                   
-                                                    **CONSTRAINTS:** Use the                           
-                                                    repository's actual                                
-                                                    structure and commands. Do                         
-                                                    not include deployment                             
-                                                    steps. **OUTPUT:** Complete                        
-                                                    workflow file and a brief                          
-                                                    explanation of its steps.                          
-  --------------------------------------------------------------------------------------------------------------------------
+*Phase 2 interactions: 11 (Mariam 4, Aya 6, Nour 1). At least 5 suggestions were rejected or fixed, as the brief requires.*
 
+### Where the full review records live
+
+The seven AI review records of 16 December 2026 (State, Adapter, Factory, Strategy, Chain of Responsibility, Observer,
+Command) each keep their complete prompt, answer and critique in the pattern note: `docs/patterns/<pattern>.md`,
+section 3 and 4. Three of them are logged above; the other four produced no change and are not repeated here. They are
+marked in the pattern notes as review records prepared on 16 December, not as prompts a student sent in November.
+
+## Reusable Phase 2 prompt templates
+
+See [`ai-prompt-templates-phase2.md`](ai-prompt-templates-phase2.md) for five structured prompts covering event
+reliability, payment-state TDD, wallet concurrency, ElectroCo v2 isolation, and deployment/performance evidence. These
+are **templates, not completed AI interactions**; only add an entry to this log after the team actually sends a prompt
+and reviews the response.

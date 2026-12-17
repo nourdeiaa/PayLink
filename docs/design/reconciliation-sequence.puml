@@ -1,0 +1,30 @@
+@startuml
+title Reconciliation (event driven)
+actor Admin
+participant API
+participant "Event bus" as Bus
+participant "Worker" as W
+participant "Reconciliation" as R
+participant "Payment Service" as Pay
+database DB
+
+Admin -> API: POST /reconciliation/settlements (CSV)
+API -> DB: store file + records, publish SettlementUploaded (same transaction)
+API --> Admin: 201 PENDING
+Bus -> W: deliver SettlementUploaded
+W -> R: process(file)
+R -> DB: load payments of that biller and day (+ Unknown ones)
+loop each payment
+  alt listed and Unknown / SentToBiller
+    R -> Pay: confirmed -> COMPLETED
+  else not listed and Unknown
+    R -> Pay: refused -> FAILED -> REFUNDED
+  else listed but FAILED / REFUNDED
+    R -> DB: difference LISTED_BUT_FAILED (OPEN, for support)
+  else completed but not listed
+    R -> DB: difference MISSING_FROM_SETTLEMENT (OPEN)
+  end
+end
+R -> DB: file PROCESSED
+Admin -> API: GET /reconciliation/reports?date=
+@enduml

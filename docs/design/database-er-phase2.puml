@@ -1,0 +1,293 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity agents {
+  * id : INTEGER <<PK>>
+  --
+    name : VARCHAR
+    status : VARCHAR
+    created_at : DATETIME
+}
+
+entity audit_logs {
+  * id : INTEGER <<PK>>
+  --
+    actor_type : VARCHAR
+    actor_id : INTEGER
+    action : VARCHAR
+    reason : VARCHAR
+    wallet_id : INTEGER
+    payment_id : INTEGER
+    amount : NUMERIC
+    details : JSON
+    created_at : DATETIME
+}
+
+entity billers {
+  * id : INTEGER <<PK>>
+  --
+    code : VARCHAR
+    name : VARCHAR
+    protocol : VARCHAR
+    status : VARCHAR
+}
+
+entity customers {
+  * id : INTEGER <<PK>>
+  --
+    name : VARCHAR
+    phone : VARCHAR
+    password_hash : VARCHAR
+    verification_level : VARCHAR
+    status : VARCHAR
+    blocked_until : DATETIME
+    created_at : DATETIME
+}
+
+entity event_outbox {
+  * id : INTEGER <<PK>>
+  --
+    event_type : VARCHAR
+    payload : JSON
+    created_at : DATETIME
+    processed_at : DATETIME
+    last_error : VARCHAR
+    attempts : INTEGER
+}
+
+entity retry_jobs {
+  * id : INTEGER <<PK>>
+  --
+    kind : VARCHAR
+    payload : JSON
+    run_at : DATETIME
+    status : VARCHAR
+    attempts : INTEGER
+    last_error : VARCHAR
+    created_at : DATETIME
+}
+
+entity system_config {
+  * config_key : VARCHAR <<PK>>
+  --
+    config_value : VARCHAR
+    updated_by : INTEGER
+    updated_at : DATETIME
+}
+
+entity services {
+  * id : INTEGER <<PK>>
+  --
+    biller_id : INTEGER <<FK>>
+    name : VARCHAR
+    category : VARCHAR
+    min_amount : NUMERIC
+    max_amount : NUMERIC
+    status : VARCHAR
+}
+
+entity settlement_files {
+  * id : INTEGER <<PK>>
+  --
+    biller_id : INTEGER <<FK>>
+    settlement_date : DATE
+    status : VARCHAR
+    error : VARCHAR
+    uploaded_at : DATETIME
+    processed_at : DATETIME
+}
+
+entity wallets {
+  * id : INTEGER <<PK>>
+  --
+    owner_type : VARCHAR
+    customer_id : INTEGER <<FK>>
+    agent_id : INTEGER <<FK>>
+    name : VARCHAR
+    currency : VARCHAR
+    created_at : DATETIME
+}
+
+entity fee_rules {
+  * id : INTEGER <<PK>>
+  --
+    service_id : INTEGER <<FK>>
+    fee_type : VARCHAR
+    fee_value : NUMERIC
+    fee_value_high : NUMERIC
+    min_fee : NUMERIC
+    tier_threshold : NUMERIC
+    is_promotion : BOOLEAN
+    start_date : DATETIME
+    end_date : DATETIME
+}
+
+entity payments {
+  * id : INTEGER <<PK>>
+  --
+    reference : VARCHAR
+    customer_id : INTEGER <<FK>>
+    service_id : INTEGER <<FK>>
+    agent_id : INTEGER <<FK>>
+    idempotency_key : VARCHAR
+    request_hash : VARCHAR
+    biller_code : VARCHAR
+    fields : JSON
+    amount : NUMERIC
+    fee : NUMERIC
+    status : VARCHAR
+    failure_reason : VARCHAR
+    biller_reference : VARCHAR
+    created_at : DATETIME
+    updated_at : DATETIME
+}
+
+entity service_fields {
+  * id : INTEGER <<PK>>
+  --
+    service_id : INTEGER <<FK>>
+    field_name : VARCHAR
+    label : VARCHAR
+    is_required : BOOLEAN
+}
+
+entity settlement_records {
+  * id : INTEGER <<PK>>
+  --
+    file_id : INTEGER <<FK>>
+    reference : VARCHAR
+    amount : NUMERIC
+}
+
+entity topups {
+  * id : INTEGER <<PK>>
+  --
+    wallet_id : INTEGER <<FK>>
+    agent_id : INTEGER <<FK>>
+    amount : NUMERIC
+    payment_method : VARCHAR
+    status : VARCHAR
+    created_at : DATETIME
+}
+
+entity biller_callbacks {
+  * id : INTEGER <<PK>>
+  --
+    payment_id : INTEGER <<FK>>
+    callback_key : VARCHAR
+    biller_reference : VARCHAR
+    result : VARCHAR
+    is_duplicate : BOOLEAN
+    received_at : DATETIME
+}
+
+entity commissions {
+  * id : INTEGER <<PK>>
+  --
+    payment_id : INTEGER <<FK>>
+    agent_id : INTEGER <<FK>>
+    amount : NUMERIC
+    status : VARCHAR
+    created_at : DATETIME
+}
+
+entity holds {
+  * id : INTEGER <<PK>>
+  --
+    payment_id : INTEGER <<FK>>
+    wallet_id : INTEGER <<FK>>
+    amount : NUMERIC
+    status : VARCHAR
+    created_at : DATETIME
+}
+
+entity ledger_entries {
+  * id : INTEGER <<PK>>
+  --
+    wallet_id : INTEGER <<FK>>
+    bucket : VARCHAR
+    amount : NUMERIC
+    entry_type : VARCHAR
+    payment_id : INTEGER <<FK>>
+    reason : VARCHAR
+    created_at : DATETIME
+}
+
+entity notifications {
+  * id : INTEGER <<PK>>
+  --
+    payment_id : INTEGER <<FK>>
+    customer_id : INTEGER <<FK>>
+    channel : VARCHAR
+    template : VARCHAR
+    message : VARCHAR
+    status : VARCHAR
+    retry_count : INTEGER
+    last_error : VARCHAR
+    created_at : DATETIME
+    updated_at : DATETIME
+}
+
+entity payment_events {
+  * id : INTEGER <<PK>>
+  --
+    payment_id : INTEGER <<FK>>
+    from_status : VARCHAR
+    to_status : VARCHAR
+    reason : VARCHAR
+    created_at : DATETIME
+}
+
+entity reconciliation_differences {
+  * id : INTEGER <<PK>>
+  --
+    file_id : INTEGER <<FK>>
+    payment_id : INTEGER <<FK>>
+    reference : VARCHAR
+    kind : VARCHAR
+    details : VARCHAR
+    status : VARCHAR
+    created_at : DATETIME
+}
+
+entity refund_requests {
+  * id : INTEGER <<PK>>
+  --
+    payment_id : INTEGER <<FK>>
+    customer_id : INTEGER <<FK>>
+    reason : VARCHAR
+    status : VARCHAR
+    decided_by : INTEGER
+    decision_note : VARCHAR
+    requested_at : DATETIME
+    decided_at : DATETIME
+}
+
+billers ||--o{ services
+billers ||--o{ settlement_files
+customers ||--o| wallets
+agents ||--o| wallets
+services ||--o{ fee_rules
+customers ||--o{ payments
+services ||--o{ payments
+agents ||--o{ payments
+services ||--o{ service_fields
+settlement_files ||--o{ settlement_records
+wallets ||--o{ topups
+agents ||--o{ topups
+payments ||--o{ biller_callbacks
+payments ||--o| commissions
+agents ||--o{ commissions
+payments ||--o| holds
+wallets ||--o{ holds
+wallets ||--o{ ledger_entries
+payments ||--o{ ledger_entries
+payments ||--o{ notifications
+customers ||--o{ notifications
+payments ||--o{ payment_events
+settlement_files ||--o{ reconciliation_differences
+payments ||--o{ reconciliation_differences
+payments ||--o{ refund_requests
+customers ||--o{ refund_requests
+@enduml

@@ -1,4 +1,3 @@
-```yaml
 name: PayLink CI/CD
 
 on:
@@ -7,6 +6,10 @@ on:
     tags: ["phase-*", "final"]
   pull_request:
     branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -32,9 +35,9 @@ jobs:
       TEST_DATABASE_URL: postgresql://paylink:paylink@localhost:5432/paylink_test
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -42,72 +45,99 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
           python -m pip install -r requirements-dev.txt
 
-      - name: Lint
+      - name: Lint (ruff)
         run: python -m ruff check .
 
-      - name: Run tests with coverage
+      - name: Run all tests with coverage (fails below 70% of domain logic)
         run: python -m pytest --cov --cov-report=term --cov-report=xml --cov-fail-under=70
 
+      - name: Coverage summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          if os.path.exists("coverage.xml"):
+              rate = float(ET.parse("coverage.xml").getroot().get("line-rate")) * 100
+              print(f"Line coverage on domain logic: {rate:.1f}%")
+          else:
+              print("coverage.xml was not produced (the test step failed before coverage ran)")
+          PY
+
       - name: Upload coverage report
-        if: always() && hashFiles('coverage.xml') != ''
-        uses: actions/upload-artifact@v4
+        if: always()
+        uses: actions/upload-artifact@v6
         with:
           name: coverage-report
           path: coverage.xml
+          if-no-files-found: warn
 
   images:
-    name: Build and test Docker stack
+    name: Build and test the Docker stack
     needs: test
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - name: Build Docker images
+      - name: Build every image of the stack
         run: docker compose build
 
-      - name: Start stack
+      - name: Start the stack
         run: docker compose up -d
 
-      - name: Wait for API health check
+      - name: Wait for the API health check
         run: |
           for i in $(seq 1 40); do
             if curl -fsS http://localhost:8000/health; then
+              echo "API is healthy after ${i} check(s)."
               exit 0
             fi
             sleep 3
           done
-          docker compose logs
+          echo "API did not become healthy in time." >&2
+          docker compose ps
           exit 1
 
-      - name: Run smoke tests
+      - name: Run the smoke test against the running stack
         run: |
           python -m pip install httpx
           python tools/smoke.py --base http://localhost:8000
 
-      - name: Show logs on failure
+      - name: Show stack logs on failure
         if: failure()
         run: docker compose logs --tail=100
 
-      - name: Stop stack
+      - name: Stop the stack
         if: always()
         run: docker compose down -v
 
   deploy:
-    name: Deploy with rollback
+    name: Deploy locally with health check and rollback
     needs: [test, images]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: self-hosted
+    runs-on: [self-hosted, paylink-deploy]
+
+    env:
+      COMPOSE_PROJECT_NAME: paylink-demo
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - name: Deploy with health check and rollback
-        run: bash scripts/deploy.sh
+      - name: Deploy the full stack (build, start, health check, automatic rollback)
+        shell: powershell
+        run: '& "$env:ProgramFiles\Git\bin\bash.exe" scripts/deploy.sh'
 
-      - name: Verify deployment
-        run: python3 tools/smoke.py --base http://localhost:8000
-```
+      - name: Smoke test the deployed stack
+        run: |
+          python -m pip install httpx
+          python tools/smoke.py --base http://localhost:8000
+
+      - name: Show stack logs on failure
+        if: failure()
+        run: docker compose logs --tail=100
+
+     
