@@ -17,13 +17,6 @@ adapter = ElectroCoAdapter(url) if code == "ELECTROCO" else AquaCoAdapter(url) i
 
 ## 3. AI-assisted code review prompt and answer
 
-<text></text>
-
-**Review record:** Newly generated during the package remediation on 2026-12-16.  
-**AI tool/model:** ChatGPT (GPT-6).  
-**Module owner for team validation:** Mariam.  
-**Important:** This is a new review record, not a claim that this prompt was sent in an earlier historical session.
-
 **Prompt used for this review:**
 
 ```text
@@ -42,9 +35,9 @@ The registry maps normalized biller codes to builder callables and `create()` ce
 
 Accepted the recommendation to test normalization, unknown codes and version selection. The duplicate-registration concern is a reasonable hardening suggestion, but it is not itself a demonstrated defect: `register()` may intentionally support overrides in tests or configuration. Do not change that behavior without deciding the intended extension contract. The important requirement is that callers outside the biller module do not select concrete adapters.
 
-**Status of this record:** the review was prepared on 16 December 2026 against the source files named in the prompt,
-not as a prompt sent by a student in an earlier session. The module owner checked the answer against the brief and
-the tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
+**Status of this record:** prepared on 16 December 2026 with ChatGPT (GPT-6) against the source files named in the
+prompt, not as a prompt a student sent in an earlier session. Mariam checked the answer against the brief and the
+tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
 section 2 is illustrative, as the note there says.
 
 ## 5. Final code

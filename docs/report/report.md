@@ -149,11 +149,13 @@ Limits, fees and timeouts change at runtime through the admin API without redepl
 
 ## 9. Contributions
 
-| Student | Role | Main contributions |
-|---|---|---|
-| Mariam | Architecture lead | Payment processing, State pattern, biller adapters and factory, event bus and worker, ADRs, ElectroCo v2 |
-| Aya | Quality and DevOps lead | Wallet and ledger, catalog, retry runner, database and migrations, mock billers, Docker, CI/CD, deployment and rollback, load test |
-| Nour | Product lead | Fees, fraud chain, notifications, reconciliation, support and refunds, reports, audit, configuration, README, report and demo video |
+| Student | Phase 1 role | Phase 2 role | Main contributions |
+|---|---|---|---|
+| Mariam | Requirements lead | Architecture lead | Payment processing, State pattern, biller adapters and factory, event bus and worker, ADRs, ElectroCo v2 |
+| Aya | Design lead | Quality and DevOps lead | Wallet and ledger, catalog, retry runner, database and migrations, mock billers, Docker, CI/CD, deployment and rollback, load test |
+| Nour | DevOps lead | Product lead | Fees, fraud chain, notifications, reconciliation, support and refunds, reports, audit, configuration, README, report and demo video |
+
+Roles rotate between phases (the plan is in `docs/PHASE2_WORK_DISTRIBUTION.md`): the Phase 1 requirements lead took architecture in Phase 2, the design lead took quality and DevOps, and the DevOps lead took product.
 
 ## 10. Known limitations (honest list)
 

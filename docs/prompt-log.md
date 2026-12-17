@@ -37,6 +37,10 @@ code that fixed it. **Provenance is marked in every row**, because not all promp
   the date the defect was verified in the repository during the final evidence pass. These rows are not presented as
   text a student sent at the time. If you have the original text, replace the cell and change the label.
 
+Commit messages do not name the AI tool: the Phase 2 baseline was generated in one pass and committed through
+feature branches, so per-commit attribution would not be meaningful, and this log carries the attribution instead
+(tool and model in every row).
+
 | Date | Author | Stage | Tool and model | Prompt | Summary of answer (2 lines) | Verdict (accepted, fixed, rejected) and why |
 |---|---|---|---|---|---|---|
 | 2026-12-17 | Mariam | Code, Biller Integration (reconstructed) | AI assistant used for the Phase 2 baseline; model not recorded | **ROLE:** Act as a payments integration engineer.<br>**TASK:** Write the ElectroCo v2 adapter: piasters in the wire format, `Decimal` in the domain.<br>**CONSTRAINTS:** Money must stay exact; return `BillInfo`/`BillerResult` for the payment service.<br>**OUTPUT:** Adapter code plus the conversion helper. | The adapter divided piasters by 100 for the wire format but returned the raw integer to the domain: the inquiry showed `350` instead of `350.00`. | **FIXED.** Exposed by `test_electricity_inquiry_shows_amount_fee_and_total` (an amount comparison). `BillInfo.__post_init__` now normalises every biller amount through `money()` (`app/modules/billers/base.py:37`). Why it mattered: every later comparison, fee and total depended on that value. |
