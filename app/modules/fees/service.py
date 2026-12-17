@@ -4,6 +4,7 @@
 from datetime import datetime
 from decimal import Decimal
 
+from app.modules.config import service as config
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,7 +13,6 @@ from app.core.errors import NotFound, ValidationFailed
 from app.core.money import ZERO, money
 from app.modules.audit import service as audit
 from app.modules.catalog.models import Service
-from app.modules.config import service as config
 from app.modules.fees.models import Commission, FeeRule
 from app.modules.fees.strategies import NoFee, strategy_for
 from app.modules.wallet import service as wallet
