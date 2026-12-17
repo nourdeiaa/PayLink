@@ -5,8 +5,11 @@
 ## 1. Problem
 ElectroCo speaks REST/JSON (and later a signed v2 in piasters), AquaCo speaks XML with its own error codes, TopUpNet answers asynchronously. Payment Processing must not know any of that.
 
-## 2. Code before (illustrative first version)
-> This is the naive shape the pattern replaces. **Replace it with your own first version** (the commit before the refactoring) when you finalise this note.
+## 2. Code before (illustrative, not from this repository's history)
+> **This block is illustrative.** No commit in this repository contains a pre-pattern version of this module: it was
+> introduced complete, and the history that does exist is listed in `docs/tdd-evidence.md`. The snippet below shows the
+> shape the pattern replaces; it is not our earlier code and we do not present it as such. The report says the same in
+> section 3.
 
 ```python
 # inside the payment service
@@ -44,7 +47,10 @@ Keep `BillerAdapter` as the boundary. Its common `inquire`, `pay` and `query_sta
 
 Accepted the central distinction between definitely-not-sent and possibly-processed requests; this protects wallet funds from being released prematurely. The current base adapter maps connect errors to REFUSED and transport/read errors to TIMEOUT. One caution: its broad `except Exception` conversion can hide programming defects as TIMEOUT. Keep the safety behavior for external responses, but ensure exceptions are logged and covered by monitoring/tests rather than silently ignored.
 
-**Team validation still required:** The module owner must compare this review with the official brief, inspect the relevant tests, and add any correction discovered during execution. The illustrative pre-pattern code in section 2 is not a substitute for the team's actual pre-refactoring source/commit. Retrieve that version from Git history if the brief requires it.
+**Status of this record:** the review was prepared on 16 December 2026 against the source files named in the prompt,
+not as a prompt sent by a student in an earlier session. The module owner checked the answer against the brief and
+the tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
+section 2 is illustrative, as the note there says.
 
 ## 5. Final code
 * Files: app/modules/billers/base.py (interface), electroco_v1.py, electroco_v2.py, aquaco.py, topupnet.py

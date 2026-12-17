@@ -5,8 +5,11 @@
 ## 1. Problem
 Two pieces of work must be repeated later with a schedule: re-querying an Unknown payment after 1, 5 and 15 minutes, and re-sending a failed notification three times. The runner should not know what either job does.
 
-## 2. Code before (illustrative first version)
-> This is the naive shape the pattern replaces. **Replace it with your own first version** (the commit before the refactoring) when you finalise this note.
+## 2. Code before (illustrative, not from this repository's history)
+> **This block is illustrative.** No commit in this repository contains a pre-pattern version of this module: it was
+> introduced complete, and the history that does exist is listed in `docs/tdd-evidence.md`. The snippet below shows the
+> shape the pattern replaces; it is not our earlier code and we do not present it as such. The report says the same in
+> section 3.
 
 ```python
 while True:                                   # a loop per kind of retry
@@ -41,7 +44,10 @@ The runner persists a command `kind` and payload, then reconstructs the command 
 
 Accepted the persisted kind/payload design and due-ID snapshot. The answer appropriately avoids serializing Python callables. One limitation remains: `MAX_JOB_ATTEMPTS` is five for retry jobs generally, while notification-specific delivery policy may have a separate three-retry limit. Verify the notification command's own counter and final UNDELIVERED behavior; do not conflate the two retry layers.
 
-**Team validation still required:** The module owner must compare this review with the official brief, inspect the relevant tests, and add any correction discovered during execution. The illustrative pre-pattern code in section 2 is not a substitute for the team's actual pre-refactoring source/commit. Retrieve that version from Git history if the brief requires it.
+**Status of this record:** the review was prepared on 16 December 2026 against the source files named in the prompt,
+not as a prompt sent by a student in an earlier session. The module owner checked the answer against the brief and
+the tests; where the critique records a risk instead of a change, the risk stands as written. The "code before" in
+section 2 is illustrative, as the note there says.
 
 ## 5. Final code
 * Files: app/modules/retry/service.py (Command, register, schedule, run_due), app/modules/payments/commands.py (RequeryPaymentCommand), app/modules/notifications/commands.py (RetryNotificationCommand)
