@@ -1,13 +1,9 @@
-"""ElectroCo mock. REST/JSON, fast. Serves API v1 (pounds, unsigned) and v2 (piasters, signed).
+"""ElectroCo mock. REST/JSON, fast. Serves API v1 (pounds, unsigned).
 
 Control it at run time:  POST /admin/behavior {"delay": 12, "fail": true, "bill_amount": "350.00"}
 """
 
 import asyncio
-import hashlib
-import hmac
-import json
-import os
 import threading
 import uuid
 from decimal import Decimal
@@ -16,7 +12,6 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
 app = FastAPI(title="ElectroCo mock")
-SECRET = os.environ.get("ELECTROCO_SECRET", "electroco-dev-secret")
 LOCK = threading.Lock()
 DEFAULTS = {"delay": 0.0, "fail": False, "fail_message": "Meter is suspended", "bill_amount": "350.00"}
 STATE: dict = {**DEFAULTS, "payments": {}}
@@ -88,44 +83,3 @@ def v1_status(reference: str):
     if p is None:
         return JSONResponse({"error": "not found"}, status_code=404)
     return {"status": p["status"]}
-
-
-# ------------------------------------------------------------------ API v2 (signed, piasters)
-def _valid(body: bytes, signature: str | None) -> bool:
-    expected = hmac.new(SECRET.encode(), body, hashlib.sha256).hexdigest()
-    return bool(signature) and hmac.compare_digest(expected, signature)
-
-
-@app.post("/v2/bills/lookup")
-async def v2_lookup(request: Request):
-    body = await request.body()
-    if not _valid(body, request.headers.get("X-Signature")):
-        return JSONResponse({"error": "bad signature"}, status_code=401)
-    d = json.loads(body)
-    if not d.get("meterNo") or d["meterNo"] == "000":
-        return JSONResponse({"error": "unknown meter"}, status_code=404)
-    await asyncio.sleep(float(STATE["delay"]))
-    return {"meterNo": d["meterNo"], "dueAmountPiasters": int(Decimal(STATE["bill_amount"]) * 100),
-            "currency": "EGP"}
-
-
-@app.post("/v2/payments")
-async def v2_pay(request: Request):
-    body = await request.body()
-    if not _valid(body, request.headers.get("X-Signature")):
-        return JSONResponse({"error": "bad signature"}, status_code=401)
-    d = json.loads(body)
-    p = await _process(d["paymentRef"], d["meterNo"], Decimal(d["amountPiasters"]) / 100)
-    if p["status"] == "paid":
-        return {"result": "PAID", "receiptNo": p["receipt"]}
-    return {"result": "REFUSED", "errorCode": "E01", "errorMessage": p["message"]}
-
-
-@app.get("/v2/payments/{reference}")
-async def v2_status(reference: str, request: Request):
-    if not _valid(b"", request.headers.get("X-Signature")):
-        return JSONResponse({"error": "bad signature"}, status_code=401)
-    p = STATE["payments"].get(reference)
-    if p is None:
-        return JSONResponse({"error": "not found"}, status_code=404)
-    return {"result": "PAID" if p["status"] == "paid" else "REFUSED"}

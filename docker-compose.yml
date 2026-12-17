@@ -20,7 +20,6 @@ services:
     build: ./mock_billers/electroco
     container_name: paylink-electroco
     environment:
-      ELECTROCO_SECRET: electroco-dev-secret
     ports: ["9001:9001"]
 
   aquaco:
@@ -41,8 +40,6 @@ services:
       DATABASE_URL: postgresql://paylink:paylink@db:5432/paylink
       EVENT_DISPATCH: worker           # notifications/reconciliation are handled by the worker
       ELECTROCO_URL: http://electroco:9001
-      ELECTROCO_API_VERSION: v2
-      ELECTROCO_SECRET: electroco-dev-secret
       AQUACO_URL: http://aquaco:9002
       TOPUPNET_URL: http://topupnet:9003
       CALLBACK_BASE_URL: http://app:8000

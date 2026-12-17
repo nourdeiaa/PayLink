@@ -8,15 +8,15 @@ from collections.abc import Callable
 
 from app.config import settings
 from app.core.errors import ValidationFailed
-from app.modules.billers import electroco
 from app.modules.billers.aquaco import AquaCoAdapter
 from app.modules.billers.base import BillerAdapter
+from app.modules.billers.electroco_v1 import ElectroCoV1Adapter
 from app.modules.billers.topupnet import TopUpNetAdapter
 
 Builder = Callable[[float], BillerAdapter]
 
 REGISTRY: dict[str, Builder] = {
-    "ELECTROCO": electroco.build,
+    "ELECTROCO": lambda timeout: ElectroCoV1Adapter(settings.electroco_url, timeout),
     "AQUACO": lambda timeout: AquaCoAdapter(settings.aquaco_url, timeout),
     "TOPUPNET": lambda timeout: TopUpNetAdapter(settings.topupnet_url, timeout),
 }

@@ -33,14 +33,6 @@ class Settings:
         return os.environ.get("TOPUPNET_URL", "http://localhost:9003")
 
     @property
-    def electroco_api_version(self) -> str:
-        return os.environ.get("ELECTROCO_API_VERSION", "v2")
-
-    @property
-    def electroco_secret(self) -> str:
-        return os.environ.get("ELECTROCO_SECRET", "electroco-dev-secret")
-
-    @property
     def callback_base_url(self) -> str:
         return os.environ.get("CALLBACK_BASE_URL", "http://localhost:8000")
 
