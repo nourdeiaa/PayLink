@@ -1,6 +1,6 @@
 # Pattern: Strategy
 
-**Module:** Fees and Commissions · **Owner:** Nour
+**Module:** Fees and Commissions · **Owner:** Aya
 
 ## 1. Problem
 Four fee rules (fixed, percentage with minimum, tiered, promotion) must be configurable and extensible without editing the payment flow.
