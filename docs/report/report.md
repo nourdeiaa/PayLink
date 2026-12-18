@@ -177,3 +177,6 @@ Limits, fees and timeouts change at runtime through the admin API without redepl
 * The ElectroCo v2 change has no commit of its own in the history (it arrived in the restoration commit `dc7f3b3`), so its size is measured on the `evidence/electroco-v1-only` branch rather than from a historical commit range; section 6 and `docs/change-request-electroco-v2.md` say so.
 * The "code before" block in each pattern note is illustrative: the history contains no pre-pattern version of those modules (section 3).
 * The red commits in the TDD history fail at import, not on an assertion, and the fees and wallet suites first run green after the supporting modules land (`docs/tdd-evidence.md`).
+
+## DEMO VIDEO
+https://drive.google.com/file/d/1-G9GlQ5DQ5S0M-OvmN0jrFyYqnqyQJrc/view?usp=sharing
