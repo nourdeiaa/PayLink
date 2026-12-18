@@ -73,9 +73,3 @@ Command) each keep their complete prompt, answer and critique in the pattern not
 section 3 and 4. Three of them are logged above; the other four produced no change and are not repeated here. They are
 marked in the pattern notes as review records prepared on 16 December, not as prompts a student sent in November.
 
-## Reusable Phase 2 prompt templates
-
-See [`ai-prompt-templates-phase2.md`](ai-prompt-templates-phase2.md) for five structured prompts covering event
-reliability, payment-state TDD, wallet concurrency, ElectroCo v2 isolation, and deployment/performance evidence. These
-are **templates, not completed AI interactions**; only add an entry to this log after the team actually sends a prompt
-and reviews the response.
