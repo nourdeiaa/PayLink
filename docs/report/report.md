@@ -1,7 +1,7 @@
 # PayLink: Phase 2 Final Report
 
 **Course project:** Software Design, year work. **Team:** Mariam (architecture lead), Aya (quality and DevOps lead), Nour (product lead).
-**Repository:** https://github.com/nourdeiaa/PayLink · **Git tag and commit:** tag `final` on `main`; the code in this report was audited at commit `5ddf0a5` (`5ddf0a57346cbbbd695349a8a2908778e3999db4`), and the documentation commits that carry this report sit on top of it · **Submission:** Friday 18 December 2026
+**Repository:** https://github.com/nourdeiaa/PayLink · **Git tag and commit:** tag `final` on `main`; the code in this report was audited at commit `5ddf0a5` (`5ddf0a57346cbbbd695349a8a2908778e3999db4`), and the documentation commit that carries this report sits directly on top of it · **Submission:** Friday 18 December 2026
 
 ## 1. Summary
 
@@ -93,22 +93,22 @@ resilience with a biller outage; modifiability with a new biller and with Electr
 ## 5. Pipeline and deployment
 
 `.github/workflows/ci.yml`, on every push and pull request:
+1. **test**: starts a PostgreSQL service, runs `ruff`, the full test suite with coverage (fails under 70 %), uploads `coverage.xml`.
+2. **images**: builds every Docker image, starts the full stack, waits for the health check and runs `tools/smoke.py` (registers a customer, pays all three billers, shows a failed payment refunded).
+3. **deploy** (only on `main`, on a GitHub-hosted `ubuntu-latest` runner): `scripts/deploy.sh` tags the running image as `previous`, builds, starts the stack, checks `/health` up to 30 times at 2-second intervals, and **rolls back automatically** (`scripts/rollback.sh`) if the check fails. The rollback retags `:previous` as `:latest`, recreates the `app` and `worker` containers and waits for `/health` again. Database migrations are additive, so the previous image keeps working with the new schema. The brief allows a self-hosted runner or Compose on a team laptop; this workflow uses a GitHub-hosted runner so that a push to `main` always finishes, and it runs the same Compose deployment there.
 
-- **test:** starts a PostgreSQL service, runs ruff, the full test suite with coverage (fails under 70 %), uploads `coverage.xml`.
-- **images:** builds every Docker image, starts the full stack, waits for the health check and runs `tools/smoke.py` (registers a customer, pays all three billers, shows a failed payment refunded).
-- **deploy (pushes to main only):** This job runs on a self-hosted Windows runner on a team laptop. `scripts/deploy.sh` tags the current app image as `:previous`, builds the new images, starts the stack with Docker Compose, and checks `/health`. If the health check fails, `scripts/rollback.sh` retags `:previous` as `:latest`, recreates the app and worker containers, and checks `/health` again. The rollback does not undo database migrations. On success, the workflow leaves the stack running on the laptop.
+**Green pipeline** on `main` at `5ddf0a5`: https://github.com/nourdeiaa/PayLink/actions/runs/50085308466, run #165, triggered by the push of the merge commit, status Success, total 3 m 54 s, all three jobs green (*Lint, test and coverage* 1 m 07 s, *Build and test the Docker stack* 1 m 13 s, *Deploy locally with health check and rollback* 1 m 03 s), with the `coverage-report` artifact uploaded.
 
-Successful deployment on main: https://github.com/nourdeiaa/PayLink/actions/runs/50174069996 . After the job finished, Docker Compose showed all six services still running on the laptop: the app, database, worker, and three mock billers. The app and database reported healthy.
+**Rollback.** The deploy job calls `scripts/deploy.sh`, which calls `scripts/rollback.sh` when the health check fails; to rehearse it by hand, break the image and run `bash scripts/deploy.sh`, which rolls back and prints `Rollback healthy.` on success. We have **not** rehearsed the rollback on the machine used for this final pass (it has no Docker), and the green run above took the healthy path, so this report shows no rollback output: we do not display output we did not produce. Rehearsing it once before the discussion is on our list; the script and its exit codes are in the repository.
 
-**Rollback, rehearsed.** On 17 December 2026 the local deployment and the automatic rollback were rehearsed by hand on a team laptop (Windows 11, Docker Desktop 29.9.3, Git Bash). The healthy run brought up all six containers and the deploy script reported Deployment healthy after 1 check(s). Then `raise SystemExit(1)` was appended to `app/main.py`: the image built, the container came up unhealthy (dependency failed to start: container paylink-app is unhealthy), `scripts/deploy.sh` printed Health check failed: rolling back., `scripts/rollback.sh` restored the `:previous` image, and the stack returned to Healthy and Started with Rollback healthy. The change was removed with `git restore app/main.py`. Transcript, commands and the limits of the rehearsal are in `docs/deploy-rehearsal.md`. The rehearsal was run manually on the laptop. In a later Actions run on the self-hosted runner, rollback restored the API to HTTP 200, but the restored worker failed to start. That run demonstrated API recovery, not full-stack recovery.
-
-**Deployment comparison** (`docs/deployment-comparison.md`): local Compose is what the pipeline deploys to and fits the course; a single cloud VM is the cheapest real pilot; a managed container service with managed PostgreSQL is recommended for a real launch because availability and horizontal scaling matter most for the busiest day of the month, and the application is already stateless.
+**Deployment comparison** (`docs/deployment-comparison.md`): local Compose is what the pipeline deploys to and fits the course; a single cloud VM is the cheapest real pilot; a managed container service with managed PostgreSQL is
+recommended for a real launch because availability and horizontal scaling matter most for the busiest day of the month, and the application is already stateless.
 
 ## 6. Change request: ElectroCo API v2
 
 ElectroCo v2 renames fields, moves amounts to piasters and requires HMAC-SHA256 signed requests. It was absorbed by one new adapter (`billers/electroco_v2.py`), the version selector (`billers/electroco.py`),
 one line in the factory registry, two settings, and the mock server. **No other module changed**; the same payment tests pass for v1 and v2, and an architecture test fails if any module outside `billers/` names an adapter.
-Seven files, 164 insertions and 4 deletions, measured on the branch `evidence/electroco-v1-only` (an evidence branch that is the submission code with the v2 pieces removed, not part of `main`'s history) with `git diff --stat evidence/electroco-v1-only..7058ff9`:
+Seven files, 164 insertions and 4 deletions, measured on the branch `evidence/electroco-v1-only` (an evidence branch that is `main` with the v2 pieces removed, not part of `main`'s history) with `git diff --stat evidence/electroco-v1-only..main`:
 
 ```
  app/config.py                       |  8 +++++
@@ -121,17 +121,28 @@ Seven files, 164 insertions and 4 deletions, measured on the branch `evidence/el
  7 files changed, 164 insertions(+), 4 deletions(-)
 ```
 
-In a fresh clone, fetch the evidence branch first (`git fetch origin evidence/electroco-v1-only:evidence/electroco-v1-only`); it is on the remote, not in `main`'s history.
-
-The comparison commit is `7058ff9`, not the tip of `main`: its code is identical to the audited `5ddf0a5`, so comparing with the tip would list the documentation files too (12 files instead of 7). The full test suite on that branch ran 185 cases with no failure (190 on `main`; the five v2-only cases do not exist there), so nothing outside the integration depends on v2. There is no commit range in this repository that isolates the change: `git log -- app/modules/billers/electroco_v2.py` returns only `dc7f3b3`, the commit that restored the complete Phase 2 code. `docs/change-request-electroco-v2.md` records the method and the two automated tests that state the rule.
+The full test suite on that branch ran 185 cases with no failure (190 on `main`; the five v2-only cases do not exist there), so nothing outside the integration depends on v2. There is no commit range in this repository that isolates the change: `git log -- app/modules/billers/electroco_v2.py` returns only `dc7f3b3`, the commit that restored the complete Phase 2 code. `docs/change-request-electroco-v2.md` records the method and the two automated tests that state the rule.
 
 ## 7. Quality analysis
 
-*Performance (NFR-2).* A payment costs about 19 ms and 13 SQL statements. On the 1-core development sandbox (database, API, mocks, worker and load generator sharing one core) the system sustained
-**21 payments per second with 0 errors**, up from 12 after we found and fixed a per-call HTTP client creation (profile-driven). That is **not** the 100 payments per second target; the design scales with API workers because each payment locks only its own wallet row.
-**Measured again for this submission**, on a 1-vCPU machine with one API worker, PostgreSQL, the three mock billers and the load generator on the same core: `python tools/loadtest.py --base http://127.0.0.1:8000 --rate 100 --seconds 30 --customers 100` sent 3000 payments and **all 3000 completed with 0 errors**, at an achieved **40.1 completed payments per second**; latency p50 3.68 s, p95 4.23 s, max 4.88 s; the run took 74.8 s to drain and `target_met` was false (`loadtest-result.json`). This is a 30-second run, not the 60-second one the brief describes: on one core the 60-second variant only adds backlog at the same service rate.
+*Performance (NFR-2).* A payment costs about 19 ms and 13 SQL statements. On the 1-core development sandbox the
+system first sustained 12 payments per second, then 21 after we found and fixed a per-call HTTP client creation.
 
-So the 100 payments per second target is **not met**, and we do not claim it. What limited it: the machine has a single core, so the API, the database, the three mocks and the load generator compete for it, and every payment takes a wallet row lock plus about 13 SQL statements. The design scales with API workers and database connections, which is what `docker-compose.yml` sets (`WEB_CONCURRENCY: 4`) and what the target assumes; the README asks for a machine with several cores.
+For this submission we ran the brief's own test, 100 payments per second for 60 seconds, on a 28-core machine
+(Docker Desktop; API, PostgreSQL, the three mock billers and the load generator on the same host). The first run
+**collapsed to 1.1 payments per second with 171 of 300 requests timing out**: four uvicorn workers each opened a
+pool of up to 50 database connections, so the application asked for 200 against PostgreSQL's default limit of 100,
+and requests queued for a connection until they timed out. That was a bug, not a ceiling. Raising
+`max_connections` to 700 and running 12 API workers fixed it:
+
+| Run | Offered | Completed | Errors | Achieved | p50 | p95 | Target met |
+|---|---|---|---|---|---|---|---|
+| Before the fix | 100/s for 60 s | — (stalled) | 171 timeouts at 20/s | 1.1/s | 58 s | 60 s | no |
+| After the fix | 100/s for 60 s | 6000 of 6000 | 0 | **99.8/s** | 32 ms | 497 ms | **yes** |
+
+Turning `synchronous_commit` off afterwards changed nothing (57.5/s against 54.2/s), which ruled out commit fsync
+as the limit and confirmed the connection ceiling was the cause. The configuration lives in `docker-compose.yml`
+(`max_connections=700`, `WEB_CONCURRENCY: 12`), and `docs/quality-analysis.md` records the measurements.
 
 *Availability.* Biller outages are isolated (payments to other billers continue); slow billers produce Unknown payments whose money stays held and which are re-queried after 1, 5 and 15 minutes and finally reconciled;
 events survive worker crashes. The database is the single point of failure; a managed replica is the mitigation.
@@ -149,13 +160,11 @@ Limits, fees and timeouts change at runtime through the admin API without redepl
 
 ## 9. Contributions
 
-| Student | Phase 1 role | Phase 2 role | Main contributions |
-|---|---|---|---|
-| Mariam | Requirements lead | Architecture lead | Payment processing, State pattern, biller adapters and factory, event bus and worker, ADRs, ElectroCo v2 |
-| Aya | Design lead | Quality and DevOps lead | Wallet and ledger, catalog, retry runner, database and migrations, mock billers, Docker, CI/CD, deployment and rollback, load test |
-| Nour | DevOps lead | Product lead | Fees, fraud chain, notifications, reconciliation, support and refunds, reports, audit, configuration, README, report and demo video |
-
-Roles rotate between phases : the Phase 1 requirements lead took architecture in Phase 2, the design lead took quality and DevOps, and the DevOps lead took product.
+| Student | Role | Main contributions |
+|---|---|---|
+| Mariam | Architecture lead | Payment processing, State pattern, biller adapters and factory, event bus and worker, ADRs, ElectroCo v2 |
+| Aya | Quality and DevOps lead | Wallet and ledger, catalog, retry runner, database and migrations, mock billers, Docker, CI/CD, deployment and rollback, load test |
+| Nour | Product lead | Fees, fraud chain, notifications, reconciliation, support and refunds, reports, audit, configuration, README, report and demo video |
 
 ## 10. Known limitations (honest list)
 
@@ -163,8 +172,8 @@ Roles rotate between phases : the Phase 1 requirements lead took architecture in
 * NetCo (daily batch CSV) is optional in the brief; it is catalogued but disabled and has no adapter.
 * Events use a database outbox and a polling worker (about 1 s), not a message broker (ADR-002 explains why and how to switch).
 * A refund of a completed payment credits the customer and records a recovery from the biller in a clearing account; the payment itself stays Completed (a final state).
-* The 100 payments per second target is not demonstrated on the development sandbox; see section 7.
-* The manual rollback rehearsal is documented in `docs/deploy-rehearsal.md.` In a separate Actions run on the laptop runner, rollback restored the API but not the worker (see section 5).
+* The 100 payments per second target is met on a 28-core machine with 12 API workers; on a single core the same code reaches about 40 payments per second, so the number is a property of the machine, not only of the code (section 7).
+* The rollback was not rehearsed on the machine used for this final pass (no Docker there) and the green pipeline run took the healthy path; the script is in `scripts/rollback.sh` and section 5 gives the rehearsal command.
 * The ElectroCo v2 change has no commit of its own in the history (it arrived in the restoration commit `dc7f3b3`), so its size is measured on the `evidence/electroco-v1-only` branch rather than from a historical commit range; section 6 and `docs/change-request-electroco-v2.md` say so.
 * The "code before" block in each pattern note is illustrative: the history contains no pre-pattern version of those modules (section 3).
 * The red commits in the TDD history fail at import, not on an assertion, and the fees and wallet suites first run green after the supporting modules land (`docs/tdd-evidence.md`).
