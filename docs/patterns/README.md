@@ -2,15 +2,15 @@
 
 Seven patterns are applied, each for a concrete problem (the brief asks for at least five).
 
-| Pattern | Module | Folder / files | Tests | Owner |
-|---|---|---|---|---|
-| [State](state.md) | Payment Processing | `app/modules/payments/states.py` | see note | Mariam |
-| [Adapter](adapter.md) | Biller Integration | `app/modules/billers/base.py` | see note | Mariam |
-| [Factory](factory.md) | Biller Integration | `app/modules/billers/factory.py` | see note | Mariam |
-| [Strategy](strategy.md) | Fees and Commissions | `app/modules/fees/strategies.py` | see note | Nour |
-| [Chain of Responsibility](chain-of-responsibility.md) | Fraud Checks | `app/modules/fraud/chain.py` | see note | Nour |
-| [Observer](observer.md) | Notifications | `app/modules/events/service.py` | see note | Nour |
-| [Command](command.md) | Retries (Retry runner) | `app/modules/retry/service.py` | see note | Aya |
+| Pattern | Module | Folder / files | Owner |
+|---|---|---|---|
+| [State](state.md) | Payment Processing | `app/modules/payments/states.py`  | Mariam |
+| [Adapter](adapter.md) | Biller Integration | `app/modules/billers/base.py` | Mariam |
+| [Factory](factory.md) | Biller Integration | `app/modules/billers/factory.py` | Mariam |
+| [Strategy](strategy.md) | Fees and Commissions | `app/modules/fees/strategies.py`  | Nour |
+| [Chain of Responsibility](chain-of-responsibility.md) | Fraud Checks | `app/modules/fraud/chain.py`  | Nour |
+| [Observer](observer.md) | Notifications | `app/modules/events/service.py`  | Aya |
+| [Command](command.md) | Retries (Retry runner) | `app/modules/retry/service.py` | Aya |
 
 ## Mapping pattern to repository folders
 
