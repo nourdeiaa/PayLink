@@ -123,7 +123,7 @@ Seven files, 164 insertions and 4 deletions, measured on the branch `evidence/el
 
 In a fresh clone, fetch the evidence branch first (`git fetch origin evidence/electroco-v1-only:evidence/electroco-v1-only`); it is on the remote, not in `main`'s history.
 
-The comparison commit is `7058ff9`, not the tip of `main`: its code is identical to the audited `5ddf0a5`, and every commit after it changes documentation only, so comparing with the tip would list the documentation files too (12 files instead of 7). The full test suite on that branch ran 185 cases with no failure (190 on `main`; the five v2-only cases do not exist there), so nothing outside the integration depends on v2. There is no commit range in this repository that isolates the change: `git log -- app/modules/billers/electroco_v2.py` returns only `dc7f3b3`, the commit that restored the complete Phase 2 code. `docs/change-request-electroco-v2.md` records the method and the two automated tests that state the rule.
+The comparison commit is `7058ff9`, not the tip of `main`: its code is identical to the audited `5ddf0a5`, so comparing with the tip would list the documentation files too (12 files instead of 7). The full test suite on that branch ran 185 cases with no failure (190 on `main`; the five v2-only cases do not exist there), so nothing outside the integration depends on v2. There is no commit range in this repository that isolates the change: `git log -- app/modules/billers/electroco_v2.py` returns only `dc7f3b3`, the commit that restored the complete Phase 2 code. `docs/change-request-electroco-v2.md` records the method and the two automated tests that state the rule.
 
 ## 7. Quality analysis
 
@@ -155,7 +155,7 @@ Limits, fees and timeouts change at runtime through the admin API without redepl
 | Aya | Design lead | Quality and DevOps lead | Wallet and ledger, catalog, retry runner, database and migrations, mock billers, Docker, CI/CD, deployment and rollback, load test |
 | Nour | DevOps lead | Product lead | Fees, fraud chain, notifications, reconciliation, support and refunds, reports, audit, configuration, README, report and demo video |
 
-Roles rotate between phases (the plan is in `docs/PHASE2_WORK_DISTRIBUTION.md`): the Phase 1 requirements lead took architecture in Phase 2, the design lead took quality and DevOps, and the DevOps lead took product.
+Roles rotate between phases : the Phase 1 requirements lead took architecture in Phase 2, the design lead took quality and DevOps, and the DevOps lead took product.
 
 ## 10. Known limitations (honest list)
 
@@ -164,7 +164,7 @@ Roles rotate between phases (the plan is in `docs/PHASE2_WORK_DISTRIBUTION.md`):
 * Events use a database outbox and a polling worker (about 1 s), not a message broker (ADR-002 explains why and how to switch).
 * A refund of a completed payment credits the customer and records a recovery from the biller in a clearing account; the payment itself stays Completed (a final state).
 * The 100 payments per second target is not demonstrated on the development sandbox; see section 7.
-* The local deployment and the automatic rollback were rehearsed on a team laptop with Docker Desktop, not on the pipeline runner; the pipeline's own deploy job took the healthy path (section 5, `docs/deploy-rehearsal.md`).
+* The manual rollback rehearsal is documented in `docs/deploy-rehearsal.md.` In a separate Actions run on the laptop runner, rollback restored the API but not the worker (see section 5).
 * The ElectroCo v2 change has no commit of its own in the history (it arrived in the restoration commit `dc7f3b3`), so its size is measured on the `evidence/electroco-v1-only` branch rather than from a historical commit range; section 6 and `docs/change-request-electroco-v2.md` say so.
 * The "code before" block in each pattern note is illustrative: the history contains no pre-pattern version of those modules (section 3).
 * The red commits in the TDD history fail at import, not on an assertion, and the fees and wallet suites first run green after the supporting modules land (`docs/tdd-evidence.md`).
