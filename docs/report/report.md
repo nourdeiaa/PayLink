@@ -46,7 +46,7 @@ Every state change goes through one function backed by the State pattern, so onl
 | Factory | Build the right adapter and ElectroCo version for a biller code | `billers/factory.py` | Mariam |
 | Strategy | Fixed, percentage, tiered and promotion fees, configured in the database | `fees/strategies.py` | Nour |
 | Chain of Responsibility | Blocked, single limit, daily limit, velocity rules in order | `fraud/chain.py` | Nour |
-| Observer | Notifications react to payment events without coupling | `events/`, `notifications/handlers.py` | Nour |
+| Observer | Notifications react to payment events without coupling | `events/`, `notifications/handlers.py` | Aya |
 | Command | Re-query Unknown payments (1, 5, 15 minutes) and retry notifications (3 times) | `retry/`, `*/commands.py` | Aya |
 
 For each pattern the note in `docs/patterns/` gives the problem, the code before, the AI review prompt and answer, our critique, and the final code.
