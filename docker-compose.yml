@@ -4,6 +4,10 @@ services:
   db:
     image: postgres:16
     container_name: paylink-db
+    # The API runs several uvicorn workers, each with a pool of up to 50 connections.
+    # The PostgreSQL default of 100 is not enough for that: requests queue for a
+    # connection and time out instead of failing fast. 700 covers 12 workers plus the worker.
+    command: ["postgres", "-c", "max_connections=700"]
     environment:
       POSTGRES_USER: paylink
       POSTGRES_PASSWORD: paylink
@@ -47,7 +51,7 @@ services:
       TOPUPNET_URL: http://topupnet:9003
       CALLBACK_BASE_URL: http://app:8000
       SEED_DEMO: "1"
-      WEB_CONCURRENCY: "4"
+      WEB_CONCURRENCY: "12"          # 12 processes x up to 50 pooled connections = 600 < max_connections 700
     ports: ["8000:8000"]
     depends_on:
       db: {condition: service_healthy}

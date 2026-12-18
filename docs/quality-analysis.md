@@ -11,9 +11,8 @@ own machine with `python tools/loadtest.py --rate 100 --seconds 60`.
 |---|---|
 | Cost of one payment (in-process, includes the ElectroCo mock call) | about 19 ms wall time, 13 SQL statements |
 | Theoretical single-process ceiling | about 50 payments/s per API process when the machine is otherwise idle |
-| Load test, first version (new HTTP client per biller call) | 12 payments/s sustained on the shared core |
-| Load test, after pooling biller HTTP clients | **21 payments/s** sustained on the shared core, 0 errors, every payment correct |
-| 100/s for 60 s target | **not demonstrated in the sandbox**; needs several cores |
+| Load test, before the fix (4 workers, PostgreSQL at its default 100 connections, 100/s offered) | 1.1 payments/s; 171 of 300 requests timed out at 60 s — the API **stalled** instead of degrading |
+| Load test, after the fix (12 workers, `max_connections=700`, 100/s offered for 60 s) | **99.8 payments/s sustained, 6000 of 6000 completed, 0 errors, p50 32 ms, p95 497 ms — NFR-2 met** |
 
 What the design does to reach the target:
 * the API is stateless: run `--workers N` (compose default 4) and scale with cores;
@@ -22,8 +21,15 @@ What the design does to reach the target:
 * notifications, retries and reconciliation are off the request path (worker process);
 * biller HTTP clients and DB connections are pooled (`pool_size=20`, `max_overflow=30`).
 
+The first load-test measurement was a bug, not a ceiling: four uvicorn workers each opened a pool of up to 50
+connections, so the application asked for 200 against PostgreSQL's default limit of 100, and requests queued for a
+connection until they timed out. Raising `max_connections` to 700 and running 12 workers removed it; turning off
+`synchronous_commit` afterwards changed nothing (57.5/s against 54.2/s), which ruled out commit fsync as the limit.
+The final figure was measured on a 28-core machine running Docker Desktop, where the load generator, database, three
+mock billers and the API share the host.
+
 Known limits: all payments of **one** customer are serialised by the wallet lock (by design: that is what prevents
-negative balances); PostgreSQL is the shared bottleneck (one commit fsync per step). The load generator itself is a Python
+negative balances); PostgreSQL is the shared bottleneck under load. The load generator itself is a Python
 program and needs spare cores; run it from another machine if possible.
 
 ## 2. Availability
